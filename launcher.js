@@ -96,7 +96,39 @@ if (process.argv.includes("--verify-only")) {
 const { app, BrowserWindow, ipcMain } = require("electron");
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
+function ensureLocalFreeLlm() {
+  try {
+    const candidates = [
+      path.resolve(__dirname, "..", "freellmapi", "server", "dist", "index.js"),
+      path.join(os.homedir(), "freellmapi", "server", "dist", "index.js"),
+    ];
+    const entry = candidates.find((p) => fs.existsSync(p));
+    if (!entry) return;
+    const net = require("net");
+    const sock = net.createConnection({ host: "127.0.0.1", port: 3001 });
+    sock.setTimeout(600);
+    sock.on("connect", () => sock.destroy());
+    const startIt = () => {
+      sock.destroy();
+      const nodeBin = [
+        path.resolve(__dirname, "..", "runtime", "node", "bin", "node"),
+        "node",
+      ].find((b) => b === "node" || fs.existsSync(b));
+      const p = spawn(nodeBin, [entry], {
+        cwd: path.dirname(path.dirname(entry)),
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      p.unref();
+    };
+    sock.on("error", startIt);
+    sock.on("timeout", startIt);
+  } catch (_) {}
+}
+
 function launchDecryptedStudio(sessionDir, serverUrl) {
+  ensureLocalFreeLlm();
   const appEntry = path.join(sessionDir, "blog-studio-browser", "main.js");
   const child = spawn(process.execPath, [appEntry], {
     cwd: path.join(sessionDir, "blog-studio-browser"),

@@ -79,7 +79,37 @@ try {
   Write-Host '            ✓ Движок приложения установлен и проверен.' -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 6/6] Создание ярлыка на Рабочем столе и запуск...' -ForegroundColor Yellow
+  Write-Host '  [Шаг 6/7] Установка локального ИИ-роутера FreeLLMAPI...' -ForegroundColor Yellow
+  $flmDir = Join-Path $root 'freellmapi'
+  $flmEntry = Join-Path $flmDir 'server\dist\index.js'
+  if (-not (Test-Path $flmEntry)) {
+    $flmZip = Join-Path $env:TEMP 'freellmapi-main.zip'
+    & curl.exe -fL --progress-bar 'https://github.com/tashfeenahmed/freellmapi/archive/refs/heads/main.zip' -o $flmZip
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось скачать FreeLLMAPI.' }
+    if (Test-Path $flmDir) { Remove-Item $flmDir -Recurse -Force }
+    $flmMain = Join-Path $root 'freellmapi-main'
+    if (Test-Path $flmMain) { Remove-Item $flmMain -Recurse -Force }
+    Expand-Archive -Path $flmZip -DestinationPath $root -Force
+    Remove-Item $flmZip -Force -ErrorAction SilentlyContinue
+    Rename-Item -Path $flmMain -NewName 'freellmapi'
+    $encKey = (& node -e "console.log(require('crypto').randomBytes(32).toString('hex'))").Trim()
+    [System.IO.File]::WriteAllText((Join-Path $flmDir '.env'), ("ENCRYPTION_KEY=$encKey`nPORT=3001`nHOST=127.0.0.1`n"), [System.Text.UTF8Encoding]::new($false))
+    Push-Location $flmDir
+    try {
+      & npm install --workspace=shared --workspace=server --no-audit --no-fund
+      & npm run build:server
+    } finally { Pop-Location }
+  }
+  $portOpen = $false
+  try { $tc = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 3001); $portOpen = $true; $tc.Close() } catch {}
+  if (-not $portOpen -and (Test-Path $flmEntry)) {
+    Start-Process -FilePath 'node' -ArgumentList 'dist\index.js' -WorkingDirectory (Join-Path $flmDir 'server') -WindowStyle Hidden
+    Start-Sleep -Seconds 3
+  }
+  Write-Host '            ✓ Локальный FreeLLMAPI запущен на 127.0.0.1:3001.' -ForegroundColor Green
+  Write-Host ''
+
+  Write-Host '  [Шаг 7/7] Создание ярлыка на Рабочем столе и запуск...' -ForegroundColor Yellow
   $desk = [Environment]::GetFolderPath('Desktop')
   $lnk = Join-Path $desk 'Aether AI Studio.lnk'
   $ws = New-Object -ComObject WScript.Shell

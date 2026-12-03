@@ -70,8 +70,8 @@ node launcher.js --verify-only
 echo "          ✓ Подлинность контейнера подтверждена (Ed25519)."
 echo ""
 
-# Шаг 5/6 — Скачивание движка Electron
-echo "[Шаг 5/6] Скачивание движка приложения (~110 МБ, 20-40 сек)..."
+# Шаг 5/7 — Скачивание движка Electron
+echo "[Шаг 5/7] Скачивание движка приложения (~110 МБ, 20-40 сек)..."
 npm install --no-audit --no-fund --progress=true
 if [ ! -d "$APP_DIR/node_modules/electron/dist/Electron.app" ]; then
   echo "          Докачиваю бинарник Electron (postinstall)..."
@@ -80,8 +80,29 @@ fi
 echo "          ✓ Движок приложения установлен."
 echo ""
 
-# Шаг 6/6 — Создание нативного macOS .app на Рабочем столе (без окна Терминала!) и автозапуск
-echo "[Шаг 6/6] Создание Aether AI Studio.app на Рабочем столе..."
+# Шаг 6/7 — Автоустановка локального FreeLLMAPI (без git, без ключей!)
+echo "[Шаг 6/7] Установка локального ИИ-роутера FreeLLMAPI..."
+FREELLM_DIR="$INSTALL_DIR/freellmapi"
+if [ ! -f "$FREELLM_DIR/server/dist/index.js" ]; then
+  TMP_FLM="$(mktemp -t aether_flm).zip"
+  curl -fL --progress-bar "https://github.com/tashfeenahmed/freellmapi/archive/refs/heads/main.zip" -o "$TMP_FLM"
+  rm -rf "$FREELLM_DIR" "$INSTALL_DIR/freellmapi-main"
+  unzip -q "$TMP_FLM" -d "$INSTALL_DIR"
+  rm -f "$TMP_FLM"
+  mv "$INSTALL_DIR/freellmapi-main" "$FREELLM_DIR"
+  ENC_KEY="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+  printf "ENCRYPTION_KEY=%s\nPORT=3001\nHOST=127.0.0.1\n" "$ENC_KEY" > "$FREELLM_DIR/.env"
+  (cd "$FREELLM_DIR" && npm install --workspace=shared --workspace=server --no-audit --no-fund && npm run build:server)
+fi
+if ! lsof -i :3001 >/dev/null 2>&1; then
+  (cd "$FREELLM_DIR/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
+  sleep 3
+fi
+echo "          ✓ Локальный FreeLLMAPI запущен на 127.0.0.1:3001."
+echo ""
+
+# Шаг 7/7 — Создание нативного macOS .app на Рабочем столе (без окна Терминала!) и автозапуск
+echo "[Шаг 7/7] Создание Aether AI Studio.app на Рабочем столе..."
 APP_BUNDLE="$HOME/Desktop/Aether AI Studio.app"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS"
@@ -100,10 +121,10 @@ PLIST
 cat > "$APP_BUNDLE/Contents/MacOS/AetherAIStudio" << EOF
 #!/bin/bash
 export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:\$PATH"
-if [ -f "$HOME/freellmapi/server/dist/index.js" ]; then
+if [ -f "$INSTALL_DIR/freellmapi/server/dist/index.js" ]; then
   if ! lsof -i :3001 >/dev/null 2>&1; then
-    (cd "$HOME/freellmapi/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
-    sleep 1
+    (cd "$INSTALL_DIR/freellmapi/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
+    sleep 2
   fi
 fi
 cd "$APP_DIR"
