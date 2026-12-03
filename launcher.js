@@ -130,19 +130,30 @@ function ensureLocalFreeLlm() {
 function launchDecryptedStudio(sessionDir, serverUrl) {
   ensureLocalFreeLlm();
   const appEntry = path.join(sessionDir, "blog-studio-browser", "main.js");
+  const childEnv = { ...process.env, LICENSE_SERVER_URL: serverUrl };
+  delete childEnv.ELECTRON_RUN_AS_NODE;
+
+  let stdio = "ignore";
+  try {
+    const logPath = path.join(path.dirname(getLicensePath(app)), "studio.log");
+    const logFd = fs.openSync(logPath, "a");
+    stdio = ["ignore", logFd, logFd];
+  } catch (_) {}
+
   const child = spawn(process.execPath, [appEntry], {
     cwd: path.join(sessionDir, "blog-studio-browser"),
-    env: {
-      ...process.env,
-      LICENSE_SERVER_URL: serverUrl,
-      ELECTRON_RUN_AS_NODE: "",
-    },
-    stdio: "inherit",
+    env: childEnv,
+    stdio,
+    windowsHide: false,
   });
 
   const cleanup = () => {
     try { fs.rmSync(sessionDir, { recursive: true, force: true }); } catch (_) {}
   };
+  child.on("error", () => {
+    cleanup();
+    app.exit(1);
+  });
   child.on("exit", (code) => {
     cleanup();
     app.exit(code || 0);
@@ -187,6 +198,11 @@ const GATE_HTML = `<!DOCTYPE html>
   }
   b.onclick = go; k.addEventListener("keydown", ev => { if (ev.key === "Enter") go(); });
 </script></body></html>`;
+
+// Keep launcher process alive after gateWin closes while decrypted studio child runs!
+app.on("window-all-closed", (e) => {
+  e.preventDefault();
+});
 
 app.whenReady().then(async () => {
   let parsed;
@@ -233,8 +249,8 @@ app.whenReady().then(async () => {
       if (!res.ok) return res;
       fs.writeFileSync(licPath, JSON.stringify({ key: String(key).trim().toUpperCase(), serverUrl: res.serverUrl }, null, 2), "utf8");
       const sessionDir = decryptContainerToSession(parsed, res.containerKey);
-      gateWin.close();
       launchDecryptedStudio(sessionDir, res.serverUrl);
+      setTimeout(() => { try { if (!gateWin.isDestroyed()) gateWin.close(); } catch (_) {} }, 250);
       return { ok: true };
     } catch (err) {
       return { ok: false, error: err.message };
