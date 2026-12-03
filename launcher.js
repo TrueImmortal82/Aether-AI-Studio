@@ -20,11 +20,43 @@ function getMachineId() {
   return crypto.createHash("sha256").update(raw).digest("hex").slice(0, 24);
 }
 
-function getLicensePath(appRef) {
-  const docs = appRef ? appRef.getPath("documents") : path.join(os.homedir(), "Documents");
-  const dir = path.join(docs, "BlogStudioAI");
-  fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, "license.json");
+function getLicensePaths(appRef) {
+  const out = [];
+  if (appRef) {
+    try {
+      const ud = appRef.getPath("userData");
+      fs.mkdirSync(ud, { recursive: true });
+      out.push(path.join(ud, "license.json"));
+    } catch (_) {}
+  }
+  try {
+    const docs = appRef ? appRef.getPath("documents") : path.join(os.homedir(), "Documents");
+    const dir = path.join(docs, "BlogStudioAI");
+    fs.mkdirSync(dir, { recursive: true });
+    out.push(path.join(dir, "license.json"));
+  } catch (_) {}
+  return out;
+}
+
+function loadSavedLauncherLicense(appRef) {
+  for (const p of getLicensePaths(appRef)) {
+    try {
+      if (fs.existsSync(p)) {
+        const d = JSON.parse(fs.readFileSync(p, "utf8"));
+        if (d && d.key) return d;
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
+function saveLauncherLicense(appRef, data) {
+  for (const p of getLicensePaths(appRef)) {
+    try {
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, JSON.stringify(data, null, 2), "utf8");
+    } catch (_) {}
+  }
 }
 
 function verifyAndParseContainer(bbxPath) {
@@ -93,7 +125,7 @@ if (process.argv.includes("--verify-only")) {
   }
 }
 
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu } = require("electron");
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
 function ensureLocalFreeLlm() {
@@ -127,16 +159,21 @@ function ensureLocalFreeLlm() {
   } catch (_) {}
 }
 
-function launchDecryptedStudio(sessionDir, serverUrl) {
+function launchDecryptedStudio(sessionDir, serverUrl, activeKey = "") {
   ensureLocalFreeLlm();
   const appEntry = path.join(sessionDir, "blog-studio-browser", "main.js");
-  const childEnv = { ...process.env, LICENSE_SERVER_URL: serverUrl };
+  const childEnv = {
+    ...process.env,
+    LICENSE_SERVER_URL: serverUrl,
+    AETHER_ACTIVE_KEY: activeKey,
+  };
   delete childEnv.ELECTRON_RUN_AS_NODE;
 
   let stdio = "ignore";
   try {
-    const logPath = path.join(path.dirname(getLicensePath(app)), "studio.log");
-    const logFd = fs.openSync(logPath, "a");
+    const logDir = app.getPath("userData");
+    fs.mkdirSync(logDir, { recursive: true });
+    const logFd = fs.openSync(path.join(logDir, "studio.log"), "a");
     stdio = ["ignore", logFd, logFd];
   } catch (_) {}
 
@@ -214,18 +251,15 @@ app.whenReady().then(async () => {
     return;
   }
 
-  // Try saved license automatically first
-  const licPath = getLicensePath(app);
-  if (fs.existsSync(licPath)) {
+  // Try saved license automatically first (checks AppData/userData + Documents!)
+  const saved = loadSavedLauncherLicense(app);
+  if (saved && saved.key) {
     try {
-      const saved = JSON.parse(fs.readFileSync(licPath, "utf8"));
-      if (saved && saved.key) {
-        const res = await activateOnline(saved.key, saved.serverUrl || DEFAULT_LICENSE_SERVER);
-        if (res.ok) {
-          const sessionDir = decryptContainerToSession(parsed, res.containerKey);
-          launchDecryptedStudio(sessionDir, res.serverUrl);
-          return;
-        }
+      const res = await activateOnline(saved.key, saved.serverUrl || DEFAULT_LICENSE_SERVER);
+      if (res.ok) {
+        const sessionDir = decryptContainerToSession(parsed, res.containerKey);
+        launchDecryptedStudio(sessionDir, res.serverUrl, saved.key);
+        return;
       }
     } catch (_) {}
   }
@@ -241,15 +275,25 @@ app.whenReady().then(async () => {
     webPreferences: { nodeIntegration: true, contextIsolation: false },
   });
   gateWin.setMenuBarVisibility(false);
+  gateWin.webContents.on("context-menu", (_, params) => {
+    Menu.buildFromTemplate([
+      { label: "Вырезать / Cut", role: "cut", enabled: params.editFlags.canCut },
+      { label: "Копировать / Copy", role: "copy", enabled: params.editFlags.canCopy },
+      { label: "Вставить / Paste", role: "paste", enabled: params.editFlags.canPaste },
+      { type: "separator" },
+      { label: "Выделить всё / Select All", role: "selectAll" },
+    ]).popup();
+  });
   gateWin.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(GATE_HTML));
 
   ipcMain.handle("bbx:activate", async (_, { key, serverUrl }) => {
     try {
-      const res = await activateOnline(key, serverUrl);
+      const cleanKey = String(key || "").trim().toUpperCase();
+      const res = await activateOnline(cleanKey, serverUrl);
       if (!res.ok) return res;
-      fs.writeFileSync(licPath, JSON.stringify({ key: String(key).trim().toUpperCase(), serverUrl: res.serverUrl }, null, 2), "utf8");
+      saveLauncherLicense(app, { key: cleanKey, serverUrl: res.serverUrl });
       const sessionDir = decryptContainerToSession(parsed, res.containerKey);
-      launchDecryptedStudio(sessionDir, res.serverUrl);
+      launchDecryptedStudio(sessionDir, res.serverUrl, cleanKey);
       setTimeout(() => { try { if (!gateWin.isDestroyed()) gateWin.close(); } catch (_) {} }, 250);
       return { ok: true };
     } catch (err) {
