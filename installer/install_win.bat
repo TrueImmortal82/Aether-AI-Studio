@@ -21,20 +21,30 @@ try {
   $appDir = Join-Path $root 'BlogStudioAI'
   $zip = Join-Path $env:TEMP 'AetherAIStudio_BlackBox.zip'
 
-  Write-Host '  [Шаг 1/6] Проверка Node.js...' -ForegroundColor Yellow
-  if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-    Write-Host '            Node.js не найден — устанавливаю Node.js LTS через winget...' -ForegroundColor Gray
-    winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements
-    $env:Path = [System.Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path','User')
+  Write-Host '  [Шаг 1/7] Подготовка портативного Node.js v22.14.0...' -ForegroundColor Yellow
+  $nodeDir = Join-Path $root 'runtime\node'
+  $nodeExe = Join-Path $nodeDir 'node.exe'
+  $npmCmd = Join-Path $nodeDir 'npm.cmd'
+  if (-not (Test-Path $nodeExe)) {
+    Write-Host '            Скачиваю официальный Node.js v22.14.0 (win-x64)...' -ForegroundColor Gray
+    $nodeZip = Join-Path $env:TEMP 'node-v22.14.0-win-x64.zip'
+    & curl.exe -fL --progress-bar 'https://nodejs.org/dist/v22.14.0/node-v22.14.0-win-x64.zip' -o $nodeZip
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось скачать Node.js v22.14.0. Проверьте интернет.' }
+    $runtimeRoot = Join-Path $root 'runtime'
+    New-Item -ItemType Directory -Path $runtimeRoot -Force | Out-Null
+    $extractedNode = Join-Path $runtimeRoot 'node-v22.14.0-win-x64'
+    if (Test-Path $extractedNode) { Remove-Item $extractedNode -Recurse -Force }
+    if (Test-Path $nodeDir) { Remove-Item $nodeDir -Recurse -Force }
+    Expand-Archive -Path $nodeZip -DestinationPath $runtimeRoot -Force
+    Remove-Item $nodeZip -Force -ErrorAction SilentlyContinue
+    Rename-Item -Path $extractedNode -NewName 'node'
   }
-  if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-    Start-Process 'https://nodejs.org/en/download'
-    throw 'Требуется Node.js LTS. Установите его и запустите установщик снова.'
-  }
-  Write-Host ('            ✓ Node.js ' + (node -v) + ' готов.') -ForegroundColor Green
+  if (-not (Test-Path $nodeExe)) { throw 'Не удалось развернуть Node.js v22.14.0.' }
+  $env:Path = $nodeDir + ';' + $env:Path
+  Write-Host ('            ✓ Портативный Node.js ' + (& $nodeExe -v) + ' готов.') -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 2/6] Проверка FFmpeg (для монтажа Reels)...' -ForegroundColor Yellow
+  Write-Host '  [Шаг 2/7] Проверка FFmpeg (для монтажа Reels)...' -ForegroundColor Yellow
   if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
     Write-Host '            Устанавливаю FFmpeg через winget...' -ForegroundColor Gray
     winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements | Out-Null
@@ -42,24 +52,24 @@ try {
   Write-Host '            ✓ FFmpeg проверен.' -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 3/6] Скачивание защищённого BlackBox-контейнера...' -ForegroundColor Yellow
+  Write-Host '  [Шаг 3/7] Скачивание защищённого BlackBox-контейнера...' -ForegroundColor Yellow
   & curl.exe -fL --progress-bar $url -o $zip
   if ($LASTEXITCODE -ne 0) { throw 'Не удалось скачать архив. Проверьте интернет.' }
   Write-Host '            ✓ Архив успешно скачан.' -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 4/6] Распаковка и проверка цифровой подписи Ed25519...' -ForegroundColor Yellow
+  Write-Host '  [Шаг 4/7] Распаковка и проверка цифровой подписи Ed25519...' -ForegroundColor Yellow
   if (Test-Path $appDir) { Remove-Item $appDir -Recurse -Force }
   New-Item -ItemType Directory -Path $root -Force | Out-Null
   Expand-Archive -Path $zip -DestinationPath $root -Force
   Remove-Item $zip -Force -ErrorAction SilentlyContinue
   Set-Location $appDir
-  & node launcher.js --verify-only
+  & $nodeExe launcher.js --verify-only
   if ($LASTEXITCODE -ne 0) { throw 'Подпись контейнера Ed25519 недействительна!' }
   Write-Host '            ✓ Подлинность контейнера подтверждена (Ed25519).' -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 5/6] Скачивание движка Electron v33 (~110 МБ)...' -ForegroundColor Yellow
+  Write-Host '  [Шаг 5/7] Скачивание движка Electron v33 (~110 МБ)...' -ForegroundColor Yellow
   $elDir = Join-Path $root 'electron'
   $exe = Join-Path $elDir 'electron.exe'
   if (-not (Test-Path $exe)) {
@@ -82,7 +92,8 @@ try {
   Write-Host '  [Шаг 6/7] Установка локального ИИ-роутера FreeLLMAPI...' -ForegroundColor Yellow
   $flmDir = Join-Path $root 'freellmapi'
   $flmEntry = Join-Path $flmDir 'server\dist\index.js'
-  if (-not (Test-Path $flmEntry)) {
+  $flmNeedInstall = (-not (Test-Path $flmEntry)) -or (-not (Test-Path (Join-Path $flmDir 'node_modules\better-sqlite3\build\Release\better_sqlite3.node')))
+  if ($flmNeedInstall) {
     $flmZip = Join-Path $env:TEMP 'freellmapi-main.zip'
     & curl.exe -fL --progress-bar 'https://github.com/tashfeenahmed/freellmapi/archive/refs/heads/main.zip' -o $flmZip
     if ($LASTEXITCODE -ne 0) { throw 'Не удалось скачать FreeLLMAPI.' }
@@ -92,21 +103,31 @@ try {
     Expand-Archive -Path $flmZip -DestinationPath $root -Force
     Remove-Item $flmZip -Force -ErrorAction SilentlyContinue
     Rename-Item -Path $flmMain -NewName 'freellmapi'
-    $encKey = (& node -e "console.log(require('crypto').randomBytes(32).toString('hex'))").Trim()
+    $encKey = (& $nodeExe -e "console.log(require('crypto').randomBytes(32).toString('hex'))").Trim()
     [System.IO.File]::WriteAllText((Join-Path $flmDir '.env'), ("ENCRYPTION_KEY=$encKey`nPORT=3001`nHOST=127.0.0.1`n"), [System.Text.UTF8Encoding]::new($false))
     Push-Location $flmDir
     try {
-      & npm install --workspace=shared --workspace=server --no-audit --no-fund
-      & npm run build:server
+      & $npmCmd install --workspace=shared --workspace=server --no-audit --no-fund
+      if ($LASTEXITCODE -ne 0) { throw 'Ошибка npm install для FreeLLMAPI.' }
+      & $npmCmd run build:server
+      if ($LASTEXITCODE -ne 0) { throw 'Ошибка сборки FreeLLMAPI.' }
     } finally { Pop-Location }
   }
   $portOpen = $false
   try { $tc = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 3001); $portOpen = $true; $tc.Close() } catch {}
   if (-not $portOpen -and (Test-Path $flmEntry)) {
-    Start-Process -FilePath 'node' -ArgumentList 'dist\index.js' -WorkingDirectory (Join-Path $flmDir 'server') -WindowStyle Hidden
-    Start-Sleep -Seconds 3
+    $flmLog = Join-Path $root 'freellmapi.log'
+    Start-Process -FilePath $nodeExe -ArgumentList 'dist\index.js' -WorkingDirectory (Join-Path $flmDir 'server') -RedirectStandardOutput $flmLog -RedirectStandardError (Join-Path $root 'freellmapi.err.log') -WindowStyle Hidden
+    for ($i = 0; $i -lt 12; $i++) {
+      Start-Sleep -Seconds 1
+      try { $tc = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 3001); $portOpen = $true; $tc.Close(); break } catch {}
+    }
   }
-  Write-Host '            ✓ Локальный FreeLLMAPI запущен на 127.0.0.1:3001.' -ForegroundColor Green
+  if ($portOpen) {
+    Write-Host '            ✓ Локальный FreeLLMAPI запущен на 127.0.0.1:3001.' -ForegroundColor Green
+  } else {
+    Write-Host '            ⚠ FreeLLMAPI ещё запускается в фоне (порт 3001).' -ForegroundColor Yellow
+  }
   Write-Host ''
 
   Write-Host '  [Шаг 7/7] Создание ярлыка на Рабочем столе и запуск...' -ForegroundColor Yellow

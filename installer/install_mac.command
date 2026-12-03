@@ -22,9 +22,9 @@ echo ""
 mkdir -p "$RUNTIME_DIR"
 export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-# Шаг 1/6 — Автоматическая установка портативного Node.js (без sudo, без Homebrew!)
-echo "[Шаг 1/6] Проверка и автоустановка Node.js..."
-if ! command -v node >/dev/null 2>&1; then
+# Шаг 1/7 — Автоматическая установка портативного Node.js v22 (без sudo, без Homebrew, совместимо с better-sqlite3!)
+echo "[Шаг 1/7] Подготовка портативного Node.js ${NODE_VER}..."
+if [ ! -x "$NODE_DIR/bin/node" ]; then
   ARCH="$(uname -m)"
   if [ "$ARCH" = "arm64" ]; then
     NODE_ARCH="darwin-arm64"
@@ -32,16 +32,16 @@ if ! command -v node >/dev/null 2>&1; then
     NODE_ARCH="darwin-x64"
   fi
   NODE_URL="https://nodejs.org/dist/${NODE_VER}/node-${NODE_VER}-${NODE_ARCH}.tar.gz"
-  echo "          Node.js не найден — скачиваю официальный Node.js ${NODE_VER} (${NODE_ARCH})..."
+  echo "          Скачиваю официальный Node.js ${NODE_VER} (${NODE_ARCH})..."
   TMP_NODE="$(mktemp -t aether_node).tar.gz"
   curl -fL --progress-bar "$NODE_URL" -o "$TMP_NODE"
   rm -rf "$NODE_DIR"
   mkdir -p "$NODE_DIR"
   tar -xzf "$TMP_NODE" -C "$NODE_DIR" --strip-components=1
   rm -f "$TMP_NODE"
-  export PATH="$NODE_DIR/bin:$PATH"
 fi
-echo "          ✓ Node.js $(node -v) готов (полностью автономно)."
+export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+echo "          ✓ Портативный Node.js $(node -v) готов (полностью автономно)."
 echo ""
 
 # Шаг 2/6 — Проверка FFmpeg (если есть Homebrew — ставим тихо, иначе не тормозим)
@@ -83,20 +83,23 @@ echo ""
 # Шаг 6/7 — Автоустановка локального FreeLLMAPI (без git, без ключей!)
 echo "[Шаг 6/7] Установка локального ИИ-роутера FreeLLMAPI..."
 FREELLM_DIR="$INSTALL_DIR/freellmapi"
-if [ ! -f "$FREELLM_DIR/server/dist/index.js" ]; then
+if [ ! -f "$FREELLM_DIR/server/dist/index.js" ] || [ ! -f "$FREELLM_DIR/node_modules/better-sqlite3/build/Release/better_sqlite3.node" ]; then
   TMP_FLM="$(mktemp -t aether_flm).zip"
   curl -fL --progress-bar "https://github.com/tashfeenahmed/freellmapi/archive/refs/heads/main.zip" -o "$TMP_FLM"
   rm -rf "$FREELLM_DIR" "$INSTALL_DIR/freellmapi-main"
   unzip -q "$TMP_FLM" -d "$INSTALL_DIR"
   rm -f "$TMP_FLM"
   mv "$INSTALL_DIR/freellmapi-main" "$FREELLM_DIR"
-  ENC_KEY="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+  ENC_KEY="$("$NODE_DIR/bin/node" -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
   printf "ENCRYPTION_KEY=%s\nPORT=3001\nHOST=127.0.0.1\n" "$ENC_KEY" > "$FREELLM_DIR/.env"
-  (cd "$FREELLM_DIR" && npm install --workspace=shared --workspace=server --no-audit --no-fund && npm run build:server)
+  (cd "$FREELLM_DIR" && "$NODE_DIR/bin/npm" install --workspace=shared --workspace=server --no-audit --no-fund && "$NODE_DIR/bin/npm" run build:server)
 fi
 if ! lsof -i :3001 >/dev/null 2>&1; then
-  (cd "$FREELLM_DIR/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
-  sleep 3
+  (cd "$FREELLM_DIR/server" && nohup "$NODE_DIR/bin/node" dist/index.js >/tmp/freellmapi.log 2>&1 &)
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    sleep 1
+    if lsof -i :3001 >/dev/null 2>&1; then break; fi
+  done
 fi
 echo "          ✓ Локальный FreeLLMAPI запущен на 127.0.0.1:3001."
 echo ""

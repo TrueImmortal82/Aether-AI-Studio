@@ -137,19 +137,33 @@ function ensureLocalFreeLlm() {
     const entry = candidates.find((p) => fs.existsSync(p));
     if (!entry) return;
     const net = require("net");
+    let started = false;
     const sock = net.createConnection({ host: "127.0.0.1", port: 3001 });
     sock.setTimeout(600);
-    sock.on("connect", () => sock.destroy());
-    const startIt = () => {
+    sock.on("connect", () => {
+      started = true;
       sock.destroy();
+    });
+    const startIt = () => {
+      if (started) return;
+      started = true;
+      try { sock.destroy(); } catch (_) {}
       const nodeBin = [
+        path.resolve(__dirname, "..", "runtime", "node", "node.exe"),
         path.resolve(__dirname, "..", "runtime", "node", "bin", "node"),
         "node",
       ].find((b) => b === "node" || fs.existsSync(b));
+      let flmStdio = "ignore";
+      try {
+        const logDir = app.getPath("userData");
+        fs.mkdirSync(logDir, { recursive: true });
+        const fd = fs.openSync(path.join(logDir, "freellmapi.log"), "a");
+        flmStdio = ["ignore", fd, fd];
+      } catch (_) {}
       const p = spawn(nodeBin, [entry], {
         cwd: path.dirname(path.dirname(entry)),
         detached: true,
-        stdio: "ignore",
+        stdio: flmStdio,
         windowsHide: true,
       });
       p.unref();
