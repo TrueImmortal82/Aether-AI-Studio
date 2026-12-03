@@ -2,78 +2,71 @@
 set -e
 
 # ==============================================================
-#  Блог-Студия ИИ (BlackBox) — 1-клик установщик для macOS
+#  ✦ Aether AI Studio (BlackBox) — 1-клик установщик для macOS
 # ==============================================================
 DOWNLOAD_URL="${BLOGSTUDIO_URL:-https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/AetherAIStudio_BlackBox.zip}"
-INSTALL_DIR="$HOME/Applications/BlogStudioAI"
+INSTALL_DIR="$HOME/Applications/AetherAIStudio"
+APP_DIR="$INSTALL_DIR/BlogStudioAI"
 
+clear 2>/dev/null || true
 echo ""
-echo "======================================================"
-echo "  ✦ AETHER AI STUDIO — Установщик для macOS (BlackBox)"
-echo "======================================================"
+echo "================================================================"
+echo "  ✦ AETHER AI STUDIO — Автоматическая установка (macOS)"
+echo "================================================================"
 echo ""
 
-# 1. Проверка Node.js
+# Шаг 1/6 — Node.js
+echo "[Шаг 1/6] Проверка среды Node.js..."
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 if ! command -v node >/dev/null 2>&1; then
-  echo "[1/5] Node.js не найден. Пробую установить через Homebrew..."
+  echo "          Node.js не найден — устанавливаю через Homebrew..."
   if command -v brew >/dev/null 2>&1; then
     brew install node
   else
-    echo "Установите Node.js LTS с https://nodejs.org и запустите этот скрипт снова."
+    echo "⚠️ Установите Node.js LTS с https://nodejs.org и запустите установщик снова."
     open "https://nodejs.org/en/download" || true
     exit 1
   fi
 fi
-echo "[1/5] Node.js: $(node -v) OK"
-
-# 2. Проверка FFmpeg (для Reels)
-if ! command -v ffmpeg >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
-  echo "[2/5] Устанавливаю FFmpeg для монтажа Reels..."
-  brew install ffmpeg || true
-else
-  echo "[2/5] FFmpeg проверен."
-fi
-
-# 3. Скачивание защищённого BlackBox-дистрибутива
-echo "[3/5] Скачиваю защищённый контейнер BlogStudioAI.bbx..."
-TMP_ZIP="$(mktemp -t bsai_dist).zip"
-curl -fL --progress-bar "$DOWNLOAD_URL" -o "$TMP_ZIP"
-
-mkdir -p "$HOME/Applications"
-rm -rf "$INSTALL_DIR"
-unzip -q "$TMP_ZIP" -d "$HOME/Applications"
-rm -f "$TMP_ZIP"
-
-# 4. Проверка Ed25519 подписи контейнера и установка Electron
-echo "[4/5] Проверяю криптографическую подпись Ed25519..."
-cd "$INSTALL_DIR"
-node launcher.js --verify-only
-
-echo "[5/5] Устанавливаю зависимости (Electron)..."
-npm install --no-audit --no-fund
-
-# Выбор режима ИИ
+echo "          ✓ Node.js $(node -v) готов."
 echo ""
-echo "Выберите движок ИИ (можно сменить позже в настройках ⚙️):"
-echo "  1) Установить бесплатный локальный FreeLLMAPI (рекомендуется)"
-echo "  2) Я введу свой API-ключ (OpenRouter / DeepSeek / OpenAI) в программе"
-echo "  3) Пропустить сейчас"
-read -r -p "Ваш выбор [1/2/3]: " AI_CHOICE
 
-if [ "$AI_CHOICE" = "1" ]; then
-  echo "Устанавливаю локальный FreeLLMAPI Router в ~/freellmapi..."
-  if [ ! -d "$HOME/freellmapi/.git" ]; then
-    git clone --depth 1 https://github.com/tashfeenahmed/freellmapi.git "$HOME/freellmapi" || true
-  fi
-  if [ -d "$HOME/freellmapi" ]; then
-    (cd "$HOME/freellmapi" && npm install --workspace=shared --workspace=server --no-audit --no-fund && npm run build:server) || true
-    echo "FreeLLMAPI установлен! Запускаю в фоне на 127.0.0.1:3001..."
-    (cd "$HOME/freellmapi/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
-    sleep 2
-  fi
+# Шаг 2/6 — FFmpeg
+echo "[Шаг 2/6] Проверка FFmpeg (для монтажа Reels)..."
+if ! command -v ffmpeg >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
+  echo "          Устанавливаю FFmpeg..."
+  brew install ffmpeg || true
 fi
+echo "          ✓ FFmpeg проверен."
+echo ""
 
-# Создаём настоящий macOS .app бандл на Рабочем столе (запуск без окна Терминала!)
+# Шаг 3/6 — Скачивание защищённого BlackBox-контейнера с живым прогресс-баром
+echo "[Шаг 3/6] Скачивание защищённого контейнера Aether AI Studio..."
+echo "          Источник: GitHub Releases (AetherAIStudio_BlackBox.zip)"
+TMP_ZIP="$(mktemp -t aether_dist).zip"
+curl -fL --progress-bar "$DOWNLOAD_URL" -o "$TMP_ZIP"
+echo "          ✓ Архив успешно скачан."
+echo ""
+
+# Шаг 4/6 — Распаковка и криптографическая проверка Ed25519
+echo "[Шаг 4/6] Распаковка и проверка цифровой подписи Ed25519..."
+rm -rf "$INSTALL_DIR"
+mkdir -p "$INSTALL_DIR"
+unzip -q "$TMP_ZIP" -d "$INSTALL_DIR"
+rm -f "$TMP_ZIP"
+cd "$APP_DIR"
+node launcher.js --verify-only
+echo "          ✓ Подлинность контейнера подтверждена (Ed25519)."
+echo ""
+
+# Шаг 5/6 — Установка Electron
+echo "[Шаг 5/6] Скачивание и настройка движка приложения (~110 МБ, 20–40 сек)..."
+npm install --no-audit --no-fund --progress=true
+echo "          ✓ Движок приложения установлен."
+echo ""
+
+# Шаг 6/6 — Создание macOS .app бандла на Рабочем столе (без окна Терминала!) и мгновенный запуск
+echo "[Шаг 6/6] Создание приложения Aether AI Studio.app на Рабочем столе..."
 APP_BUNDLE="$HOME/Desktop/Aether AI Studio.app"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS"
@@ -98,12 +91,14 @@ if [ -f "$HOME/freellmapi/server/dist/index.js" ]; then
     sleep 1
   fi
 fi
-cd "$INSTALL_DIR"
-exec "$INSTALL_DIR/node_modules/.bin/electron" . >/tmp/aether-studio.log 2>&1
+cd "$APP_DIR"
+exec "$APP_DIR/node_modules/.bin/electron" . >/tmp/aether-studio.log 2>&1
 EOF
 chmod +x "$APP_BUNDLE/Contents/MacOS/AetherAIStudio"
 
 echo ""
-echo "✅ Установка завершена! Приложение создано на Рабочем столе: Aether AI Studio.app (без окна Терминала)"
-echo "Запускаю Aether AI Studio..."
+echo "================================================================"
+echo "  ✅ УСТАНОВКА ЗАВЕРШЕНА! Приложение на Рабочем столе."
+echo "  🚀 Запускаю Aether AI Studio..."
+echo "================================================================"
 open "$APP_BUNDLE"
