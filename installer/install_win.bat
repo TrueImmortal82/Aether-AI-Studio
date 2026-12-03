@@ -62,25 +62,24 @@ try {
   Write-Host '  [Шаг 5/6] Скачивание движка Electron (~110 МБ, 20-40 сек)...' -ForegroundColor Yellow
   & npm install --no-audit --no-fund --progress=true
   if ($LASTEXITCODE -ne 0) { throw 'Ошибка установки Electron (npm install).' }
-  Write-Host '            ✓ Движок приложения установлен.' -ForegroundColor Green
+  $exe = Join-Path $appDir 'node_modules\electron\dist\electron.exe'
+  if (-not (Test-Path $exe)) {
+    Write-Host '            Докачиваю бинарник Electron...' -ForegroundColor Gray
+    & node (Join-Path $appDir 'node_modules\electron\install.js')
+  }
+  if (-not (Test-Path $exe)) {
+    throw ('Не найден electron.exe по пути: ' + $exe + '. Проверьте интернет или антивирус.')
+  }
+  Write-Host '            ✓ Движок приложения установлен и проверен.' -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 6/6] Создание тихого ярлыка (без консоли) и запуск...' -ForegroundColor Yellow
-  $vbs = Join-Path $appDir 'Launch-Silent.vbs'
-  $exe = Join-Path $appDir 'node_modules\electron\dist\electron.exe'
-  $vbsLines = @(
-    'Set sh = CreateObject("WScript.Shell")',
-    ('sh.CurrentDirectory = "' + $appDir + '"'),
-    ('sh.Run """' + $exe + '"" .", 0, False')
-  ) -join "`r`n"
-  [System.IO.File]::WriteAllText($vbs, $vbsLines, [System.Text.UTF8Encoding]::new($false))
-
+  Write-Host '  [Шаг 6/6] Создание ярлыка на Рабочем столе и запуск...' -ForegroundColor Yellow
   $desk = [Environment]::GetFolderPath('Desktop')
   $lnk = Join-Path $desk 'Aether AI Studio.lnk'
   $ws = New-Object -ComObject WScript.Shell
   $sc = $ws.CreateShortcut($lnk)
-  $sc.TargetPath = 'wscript.exe'
-  $sc.Arguments = '"' + $vbs + '"'
+  $sc.TargetPath = $exe
+  $sc.Arguments = '.'
   $sc.WorkingDirectory = $appDir
   $sc.IconLocation = $exe + ',0'
   $sc.Save()
@@ -90,7 +89,7 @@ try {
   Write-Host '    ✅ УСТАНОВКА ЗАВЕРШЕНА! Ярлык создан на Рабочем столе.' -ForegroundColor Green
   Write-Host '    🚀 Запускаю Aether AI Studio...' -ForegroundColor Green
   Write-Host '  ================================================================' -ForegroundColor Green
-  Start-Process 'wscript.exe' -ArgumentList ('"' + $vbs + '"')
+  Start-Process -FilePath $exe -ArgumentList '.' -WorkingDirectory $appDir
   Start-Sleep -Seconds 2
 } catch {
   Write-Host ''
