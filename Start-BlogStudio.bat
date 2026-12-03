@@ -1,0 +1,7 @@
+@echo off
+chcp 65001 >nul
+title Aether AI Studio
+cd /d "%~dp0"
+if not exist node_modules call npm install
+call npm start
+if errorlevel 1 pause

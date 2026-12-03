@@ -1,0 +1,13 @@
+{
+  "name": "blog-studio-ai-blackbox",
+  "version": "1.0.0",
+  "private": true,
+  "main": "launcher.js",
+  "scripts": {
+    "start": "electron .",
+    "verify": "node launcher.js --verify-only"
+  },
+  "dependencies": {
+    "electron": "^33.2.0"
+  }
+}
