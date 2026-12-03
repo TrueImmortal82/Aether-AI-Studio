@@ -2,56 +2,67 @@
 set -e
 
 # ==============================================================
-#  ✦ Aether AI Studio (BlackBox) — 1-клик установщик для macOS
+#  ✦ Aether AI Studio (BlackBox) — Полностью автономный установщик macOS
+#  Не требует Homebrew, Xcode, sudo или ручной установки Node.js!
 # ==============================================================
 DOWNLOAD_URL="${BLOGSTUDIO_URL:-https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/AetherAIStudio_BlackBox.zip}"
 INSTALL_DIR="$HOME/Applications/AetherAIStudio"
+RUNTIME_DIR="$INSTALL_DIR/runtime"
+NODE_DIR="$RUNTIME_DIR/node"
 APP_DIR="$INSTALL_DIR/BlogStudioAI"
+NODE_VER="v22.14.0"
 
 clear 2>/dev/null || true
 echo ""
 echo "================================================================"
-echo "  ✦ AETHER AI STUDIO — Автоматическая установка (macOS)"
+echo "  ✦ AETHER AI STUDIO — Полная автоустановка (macOS)"
 echo "================================================================"
 echo ""
 
-# Шаг 1/6 — Node.js
-echo "[Шаг 1/6] Проверка среды Node.js..."
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+mkdir -p "$RUNTIME_DIR"
+export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+# Шаг 1/6 — Автоматическая установка портативного Node.js (без sudo, без Homebrew!)
+echo "[Шаг 1/6] Проверка и автоустановка Node.js..."
 if ! command -v node >/dev/null 2>&1; then
-  echo "          Node.js не найден — устанавливаю через Homebrew..."
-  if command -v brew >/dev/null 2>&1; then
-    brew install node
+  ARCH="$(uname -m)"
+  if [ "$ARCH" = "arm64" ]; then
+    NODE_ARCH="darwin-arm64"
   else
-    echo "⚠️ Установите Node.js LTS с https://nodejs.org и запустите установщик снова."
-    open "https://nodejs.org/en/download" || true
-    exit 1
+    NODE_ARCH="darwin-x64"
   fi
+  NODE_URL="https://nodejs.org/dist/${NODE_VER}/node-${NODE_VER}-${NODE_ARCH}.tar.gz"
+  echo "          Node.js не найден — скачиваю официальный Node.js ${NODE_VER} (${NODE_ARCH})..."
+  TMP_NODE="$(mktemp -t aether_node).tar.gz"
+  curl -fL --progress-bar "$NODE_URL" -o "$TMP_NODE"
+  rm -rf "$NODE_DIR"
+  mkdir -p "$NODE_DIR"
+  tar -xzf "$TMP_NODE" -C "$NODE_DIR" --strip-components=1
+  rm -f "$TMP_NODE"
+  export PATH="$NODE_DIR/bin:$PATH"
 fi
-echo "          ✓ Node.js $(node -v) готов."
+echo "          ✓ Node.js $(node -v) готов (полностью автономно)."
 echo ""
 
-# Шаг 2/6 — FFmpeg
+# Шаг 2/6 — Проверка FFmpeg (если есть Homebrew — ставим тихо, иначе не тормозим)
 echo "[Шаг 2/6] Проверка FFmpeg (для монтажа Reels)..."
 if ! command -v ffmpeg >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
   echo "          Устанавливаю FFmpeg..."
-  brew install ffmpeg || true
+  brew install ffmpeg >/dev/null 2>&1 || true
 fi
-echo "          ✓ FFmpeg проверен."
+echo "          ✓ Среда медиа проверена."
 echo ""
 
-# Шаг 3/6 — Скачивание защищённого BlackBox-контейнера с живым прогресс-баром
+# Шаг 3/6 — Скачивание защищённого BlackBox-контейнера с прогресс-баром
 echo "[Шаг 3/6] Скачивание защищённого контейнера Aether AI Studio..."
-echo "          Источник: GitHub Releases (AetherAIStudio_BlackBox.zip)"
 TMP_ZIP="$(mktemp -t aether_dist).zip"
 curl -fL --progress-bar "$DOWNLOAD_URL" -o "$TMP_ZIP"
 echo "          ✓ Архив успешно скачан."
 echo ""
 
-# Шаг 4/6 — Распаковка и криптографическая проверка Ed25519
+# Шаг 4/6 — Распаковка и проверка цифровой подписи Ed25519
 echo "[Шаг 4/6] Распаковка и проверка цифровой подписи Ed25519..."
-rm -rf "$INSTALL_DIR"
-mkdir -p "$INSTALL_DIR"
+rm -rf "$APP_DIR"
 unzip -q "$TMP_ZIP" -d "$INSTALL_DIR"
 rm -f "$TMP_ZIP"
 cd "$APP_DIR"
@@ -59,18 +70,14 @@ node launcher.js --verify-only
 echo "          ✓ Подлинность контейнера подтверждена (Ed25519)."
 echo ""
 
-# Шаг 5/6 — Установка Electron
-echo "[Шаг 5/6] Скачивание и настройка движка приложения (~110 МБ, 20–40 сек)..."
+# Шаг 5/6 — Скачивание движка Electron
+echo "[Шаг 5/6] Скачивание движка приложения (~110 МБ, 20-40 сек)..."
 npm install --no-audit --no-fund --progress=true
-if [ ! -d "$APP_DIR/node_modules/electron/dist/Electron.app" ]; then
-  echo "          Докачиваю бинарник Electron (обход npm allowScripts)..."
-  (cd "$APP_DIR/node_modules/electron" && node install.js)
-fi
 echo "          ✓ Движок приложения установлен."
 echo ""
 
-# Шаг 6/6 — Создание macOS .app бандла на Рабочем столе (без окна Терминала!) и мгновенный запуск
-echo "[Шаг 6/6] Создание приложения Aether AI Studio.app на Рабочем столе..."
+# Шаг 6/6 — Создание нативного macOS .app на Рабочем столе (без окна Терминала!) и автозапуск
+echo "[Шаг 6/6] Создание Aether AI Studio.app на Рабочем столе..."
 APP_BUNDLE="$HOME/Desktop/Aether AI Studio.app"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS"
@@ -88,7 +95,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'PLIST'
 PLIST
 cat > "$APP_BUNDLE/Contents/MacOS/AetherAIStudio" << EOF
 #!/bin/bash
-export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
+export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:\$PATH"
 if [ -f "$HOME/freellmapi/server/dist/index.js" ]; then
   if ! lsof -i :3001 >/dev/null 2>&1; then
     (cd "$HOME/freellmapi/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
