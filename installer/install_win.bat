@@ -64,8 +64,9 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Ошибка установки Electron (npm install).' }
   $exe = Join-Path $appDir 'node_modules\electron\dist\electron.exe'
   if (-not (Test-Path $exe)) {
-    Write-Host '            Докачиваю бинарник Electron...' -ForegroundColor Gray
-    & node (Join-Path $appDir 'node_modules\electron\install.js')
+    Write-Host '            Докачиваю бинарник Electron (обход npm allowScripts)...' -ForegroundColor Gray
+    Push-Location (Join-Path $appDir 'node_modules\electron')
+    try { & node install.js } finally { Pop-Location }
   }
   if (-not (Test-Path $exe)) {
     throw ('Не найден electron.exe по пути: ' + $exe + '. Проверьте интернет или антивирус.')
