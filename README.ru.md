@@ -67,7 +67,7 @@
 ###  macOS (1 команда — без блокировки Apple Gatekeeper)
 Откройте **Терминал** (`⌘ + Пробел` → напишите `Terminal` → Enter) и вставьте:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/TrueImmortal82/Aether-AI-Studio/main/installer/install_mac.command | bash
+curl -fsSL https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_mac.command | bash
 ```
 Установщик покажет живой прогресс загрузки, проверит подпись Ed25519, создаст нативное приложение **`Aether AI Studio.app`** на Рабочем столе (без окна Терминала) и сразу запустит студию.
 

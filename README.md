@@ -67,7 +67,7 @@
 ###  macOS (1 command — no Gatekeeper warning)
 Open **Terminal** (`⌘ + Space` → type `Terminal` → Enter) and paste:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/TrueImmortal82/Aether-AI-Studio/main/installer/install_mac.command | bash
+curl -fsSL https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_mac.command | bash
 ```
 Installs dependencies, verifies the Ed25519 signature, creates a native **`Aether AI Studio.app`** on your Desktop (no Terminal window on launch), and opens the studio automatically.
 
