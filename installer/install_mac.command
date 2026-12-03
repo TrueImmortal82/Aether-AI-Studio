@@ -73,22 +73,37 @@ if [ "$AI_CHOICE" = "1" ]; then
   fi
 fi
 
-# Создаём ярлык на Рабочем столе macOS (сам тихо поднимет локальный FreeLLMAPI, если установлен)
-DESKTOP_CMD="$HOME/Desktop/Aether AI Studio.command"
-cat > "$DESKTOP_CMD" << EOF
+# Создаём настоящий macOS .app бандл на Рабочем столе (запуск без окна Терминала!)
+APP_BUNDLE="$HOME/Desktop/Aether AI Studio.app"
+rm -rf "$APP_BUNDLE"
+mkdir -p "$APP_BUNDLE/Contents/MacOS"
+cat > "$APP_BUNDLE/Contents/Info.plist" << 'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Aether AI Studio</string>
+  <key>CFBundleDisplayName</key><string>Aether AI Studio</string>
+  <key>CFBundleIdentifier</key><string>studio.aether.ai</string>
+  <key>CFBundleVersion</key><string>1.0.0</string>
+  <key>CFBundleExecutable</key><string>AetherAIStudio</string>
+  <key>LSUIElement</key><false/>
+</dict></plist>
+PLIST
+cat > "$APP_BUNDLE/Contents/MacOS/AetherAIStudio" << EOF
 #!/bin/bash
+export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
 if [ -f "$HOME/freellmapi/server/dist/index.js" ]; then
   if ! lsof -i :3001 >/dev/null 2>&1; then
     (cd "$HOME/freellmapi/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
-    sleep 2
+    sleep 1
   fi
 fi
 cd "$INSTALL_DIR"
-npm start
+exec "$INSTALL_DIR/node_modules/.bin/electron" . >/tmp/aether-studio.log 2>&1
 EOF
-chmod +x "$DESKTOP_CMD"
+chmod +x "$APP_BUNDLE/Contents/MacOS/AetherAIStudio"
 
 echo ""
-echo "✅ Установка завершена! Ярлык создан на Рабочем столе: Aether AI Studio.command"
+echo "✅ Установка завершена! Приложение создано на Рабочем столе: Aether AI Studio.app (без окна Терминала)"
 echo "Запускаю Aether AI Studio..."
-npm start
+open "$APP_BUNDLE"

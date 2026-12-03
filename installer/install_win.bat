@@ -87,22 +87,19 @@ if "%AI_CHOICE%"=="1" (
   )
 )
 
-:: Создаём батник на Рабочем столе (сам тихо поднимет локальный FreeLLMAPI, если установлен)
-for /f "delims=" %%d in ('powershell -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"') do set "DESK=%%d"
+:: Создаём тихий VBS-лаунчер (без чёрного окна консоли!) и ярлык Aether AI Studio.lnk на Рабочем столе
 (
-  echo @echo off
-  echo chcp 65001 ^>nul
-  echo title Aether AI Studio
-  echo if exist "%%USERPROFILE%%\freellmapi\server\dist\index.js" ^(
-  echo   netstat -ano ^| findstr ":3001 " ^>nul 2^>^&1 ^|^| start /B "" cmd /c "cd /d %%USERPROFILE%%\freellmapi\server && node dist\index.js >nul 2>&1"
-  echo ^)
-  echo cd /d "%INSTALL_DIR%"
-  echo call npm start
-  echo if errorlevel 1 pause
-) > "%DESK%\Aether AI Studio.bat"
+  echo Set sh = CreateObject^("WScript.Shell"^)
+  echo sh.CurrentDirectory = "%INSTALL_DIR%"
+  echo If CreateObject^("Scripting.FileSystemObject"^).FileExists^("%USERPROFILE%\freellmapi\server\dist\index.js"^) Then
+  echo   sh.Run "cmd /c netstat -ano | findstr "":3001 "" >nul || (cd /d ""%USERPROFILE%\freellmapi\server"" && node dist\index.js)", 0, False
+  echo End If
+  echo sh.Run """%INSTALL_DIR%\node_modules\electron\dist\electron.exe"" .", 0, False
+) > "%INSTALL_DIR%\Launch-Silent.vbs"
+
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut(([Environment]::GetFolderPath('Desktop')+'\Aether AI Studio.lnk')); $s.TargetPath='wscript.exe'; $s.Arguments='\"%INSTALL_DIR%\Launch-Silent.vbs\"'; $s.WorkingDirectory='%INSTALL_DIR%'; $s.IconLocation='%INSTALL_DIR%\node_modules\electron\dist\electron.exe,0'; $s.Save()"
 
 echo.
-echo ✅ Установка завершена! Ярлык создан на Рабочем столе: Aether AI Studio.bat
+echo ✅ Установка завершена! Ярлык создан на Рабочем столе: Aether AI Studio (запускается без консоли)
 echo Запускаю Aether AI Studio...
-call npm start
-if errorlevel 1 pause
+start "" wscript.exe "%INSTALL_DIR%\Launch-Silent.vbs"
