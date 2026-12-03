@@ -52,13 +52,13 @@
 
 | Module | What it does |
 |---|---|
-| **🔗 URL / Media → Carousel** | Extracts text & real `og:image` covers from any link or your local files (`📎`), renders 1080×1350 PNG slides with editorial scrims, and displays instant previews right in chat. |
-| **🎬 FFmpeg Reels Editor** | `9:16` vertical crop, automatic silence jump-cuts (`trim-silence`), Russian auto-subtitles via local **Whisper**, background music mixing, and photo-to-Reels video generation with voiceover + in-chat `<video>` player. |
-| **🤖 CDP Browser Autoposting** | Real CDP mouse clicks, Lexical `Input.insertText` caption typing, CDP `DOM.setFileInputFiles` media upload, and mandatory DOM verification (`Post → Verify → Report`) before reporting success. |
-| **🧠 17 Auto-Routed AI Skills** | No cluttered dropdowns — just write or dictate naturally. The studio automatically selects the right skill (Profile Audit, Strategy, Wordstat Ideas, Carousels, Reels Script, Humanizer, Hashtags, Metricool, etc.) and injects your `brand/voice-profile.md`. |
-| **🎤 Offline Voice Input** | Up to 3-minute voice dictation in both Chat and Dashboard using local `faster-whisper` — audio never leaves your computer. |
-| **📊 Creator Bento Dashboard** | 4 tabs (Day & Calendar, Reels 30-day tracker, Clients & Projects, Finance & Goals), slide-out drawer (`F2`), detachable always-on-top window, Google Calendar `.ics` 7-day sync, and 40 local JSON backups. |
-| **⚡ Bring Your Own AI (`⚙️`)** | Switch in 1 click between local **FreeLLMAPI**, your own API key (**OpenRouter / DeepSeek / OpenAI / Gemini**), or **OpenCode / Ollama**. |
+| **🔗 URL / Batch Media (up to 10) → Carousel** | Drop any link (`og:image` + text) or drag-and-drop / attach **up to 10 photos, videos, or audio files (`📎`)** with a live attachment tray (`N/10`) → renders 1080×1350 PNG slides with instant in-chat previews. |
+| **🎬 Talking-Head & Neural Reels Studio** | 1-click **`talking-head`** Reels pipeline (9:16 crop → jump-cut silence removal → `loudnorm` → local Russian **Whisper** subtitles), **Microsoft Edge Neural TTS** (`ru-RU-SvetlanaNeural` / `ru-RU-DmitryNeural` + local **Silero v4** fallback), **record your own voiceover (`🎙`)** directly in chat (`from-images` / `dub`), and Instagram-compliant H.264 High@4.1 + 44.1kHz stereo AAC output. |
+| **🛡️ Anti-Ban Instagram Co-Pilot (CDP)** | Smooth Bezier mouse trajectories, randomized human pacing, and full account tools: profile/following/followers/Reels inspection, Bio editor, Direct & Comments co-pilot with 1-click user confirmation, and **Post → Verify → Report** autoposting with pre-publish text purity guards. |
+| **💬 Direct Auto-Reply Module (ON/OFF)** | Dedicated Anti-Ban Instagram Direct auto-responder with 1-click **ON/OFF** toggle, unique AI replies vs template mode, keyword filter, safe polling interval (`>=45s` + jitter), hourly cap, deduplication, and live reply log. |
+| **📁 Workspaces, Multi-Chat & Memory (`🧠`)** | Antigravity-style **project folders** (`📁 +`) with isolated brand files, media & dashboard, **multiple chats per project (`💬 +`)**, long-term project memory (`brand/memory.md` + `remember_fact`), and rolling context summaries for long conversations. |
+| **📊 Live Instagram Studio Dashboard (`📊`)** | 1-click **`↻ Sync from Instagram`** (real followers, posts, following), automatic visual gallery of rendered Carousels & Reels from `media/output/`, live Direct Auto-Reply feed, Tasks + Google Calendar `.ics` 7-day sync, Finance & Clients, and 40 local backups. |
+| **🎨 Modern Desktop UX** | Custom Aether AI Studio icon (macOS `.app`/Dock & Windows `.lnk`/Taskbar), slim 48px vertical left tool rail, Telegram-style smooth auto-scroll with floating `↓` button, animated `✦ Thinking •••` indicator, RU/EN UI switcher, and 1-click **FreeLLMAPI (300+ free models)** / Custom API / Ollama (`⚙️`). |
 
 ---
 
