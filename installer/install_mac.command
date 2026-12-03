@@ -73,6 +73,10 @@ echo ""
 # Шаг 5/6 — Скачивание движка Electron
 echo "[Шаг 5/6] Скачивание движка приложения (~110 МБ, 20-40 сек)..."
 npm install --no-audit --no-fund --progress=true
+if [ ! -d "$APP_DIR/node_modules/electron/dist/Electron.app" ]; then
+  echo "          Докачиваю бинарник Electron (postinstall)..."
+  (cd "$APP_DIR/node_modules/electron" && node install.js)
+fi
 echo "          ✓ Движок приложения установлен."
 echo ""
 
