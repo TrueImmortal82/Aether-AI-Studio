@@ -278,12 +278,21 @@ app.whenReady().then(async () => {
     } catch (_) {}
   }
 
+  if (process.platform === "darwin" && app.dock) {
+    const dockIcon = path.join(__dirname, "app-icon.png");
+    if (fs.existsSync(dockIcon)) {
+      try { app.dock.setIcon(dockIcon); } catch (_) {}
+    }
+  }
+
+  const gateIcon = path.join(__dirname, process.platform === "win32" ? "app-icon.ico" : "app-icon.png");
   const gateWin = new BrowserWindow({
     width: 520,
     height: 440,
     resizable: false,
     center: true,
     title: "Aether AI Studio — Активация",
+    icon: fs.existsSync(gateIcon) ? gateIcon : undefined,
     backgroundColor: "#0b0d12",
     autoHideMenuBar: true,
     webPreferences: { nodeIntegration: true, contextIsolation: false },

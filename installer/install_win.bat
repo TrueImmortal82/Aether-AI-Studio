@@ -138,7 +138,8 @@ try {
   $sc.TargetPath = $exe
   $sc.Arguments = '.'
   $sc.WorkingDirectory = $appDir
-  $sc.IconLocation = $exe + ',0'
+  $customIcon = Join-Path $appDir 'app-icon.ico'
+  if (Test-Path $customIcon) { $sc.IconLocation = $customIcon + ',0' } else { $sc.IconLocation = $exe + ',0' }
   $sc.Save()
 
   Write-Host ''

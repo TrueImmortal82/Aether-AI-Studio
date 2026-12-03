@@ -108,7 +108,10 @@ echo ""
 echo "[Шаг 7/7] Создание Aether AI Studio.app на Рабочем столе..."
 APP_BUNDLE="$HOME/Desktop/Aether AI Studio.app"
 rm -rf "$APP_BUNDLE"
-mkdir -p "$APP_BUNDLE/Contents/MacOS"
+mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
+if [ -f "$APP_DIR/app-icon.icns" ]; then
+  cp "$APP_DIR/app-icon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+fi
 cat > "$APP_BUNDLE/Contents/Info.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -118,6 +121,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'PLIST'
   <key>CFBundleIdentifier</key><string>studio.aether.ai</string>
   <key>CFBundleVersion</key><string>1.0.0</string>
   <key>CFBundleExecutable</key><string>AetherAIStudio</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSUIElement</key><false/>
 </dict></plist>
 PLIST
