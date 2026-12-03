@@ -64,8 +64,8 @@
 
 ## ⚡ Быстрая установка в 1 клик
 
-###  macOS
-Скачайте и запустите **[install_mac.command](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_mac.command)**, или выполните одну команду в Терминале:
+###  macOS (1 команда — без блокировки Apple Gatekeeper)
+Откройте **Терминал** (`⌘ + Пробел` → напишите `Terminal` → Enter) и вставьте:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/TrueImmortal82/Aether-AI-Studio/main/installer/install_mac.command | bash
 ```

@@ -64,12 +64,12 @@
 
 ## ⚡ Quick Installation (1-Click)
 
-###  macOS
-Download and run **[install_mac.command](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_mac.command)**, or paste into Terminal:
+###  macOS (1 command — no Gatekeeper warning)
+Open **Terminal** (`⌘ + Space` → type `Terminal` → Enter) and paste:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/TrueImmortal82/Aether-AI-Studio/main/installer/install_mac.command | bash
 ```
-Creates a native **`Aether AI Studio.app`** bundle on your Desktop (no Terminal window on launch).
+Installs dependencies, verifies the Ed25519 signature, creates a native **`Aether AI Studio.app`** on your Desktop (no Terminal window on launch), and opens the studio automatically.
 
 ### ⊞ Windows
 Download and double-click **[install_win.bat](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_win.bat)**.  
