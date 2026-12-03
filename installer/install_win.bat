@@ -59,17 +59,22 @@ try {
   Write-Host '            ✓ Подлинность контейнера подтверждена (Ed25519).' -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 5/6] Скачивание движка Electron (~110 МБ, 20-40 сек)...' -ForegroundColor Yellow
-  & npm install --no-audit --no-fund --progress=true
-  if ($LASTEXITCODE -ne 0) { throw 'Ошибка установки Electron (npm install).' }
-  $exe = Join-Path $appDir 'node_modules\electron\dist\electron.exe'
+  Write-Host '  [Шаг 5/6] Скачивание движка Electron v33 (~110 МБ)...' -ForegroundColor Yellow
+  $elDir = Join-Path $root 'electron'
+  $exe = Join-Path $elDir 'electron.exe'
   if (-not (Test-Path $exe)) {
-    Write-Host '            Докачиваю бинарник Electron (postinstall)...' -ForegroundColor Gray
-    Push-Location (Join-Path $appDir 'node_modules\electron')
-    try { & node install.js } finally { Pop-Location }
+    $elZip = Join-Path $env:TEMP 'electron-v33.4.11-win32-x64.zip'
+    $elUrl = 'https://github.com/electron/electron/releases/download/v33.4.11/electron-v33.4.11-win32-x64.zip'
+    & curl.exe -fL --progress-bar $elUrl -o $elZip
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось скачать движок Electron. Проверьте интернет.' }
+    Write-Host '            Распаковываю движок Electron...' -ForegroundColor Gray
+    if (Test-Path $elDir) { Remove-Item $elDir -Recurse -Force }
+    New-Item -ItemType Directory -Path $elDir -Force | Out-Null
+    Expand-Archive -Path $elZip -DestinationPath $elDir -Force
+    Remove-Item $elZip -Force -ErrorAction SilentlyContinue
   }
   if (-not (Test-Path $exe)) {
-    throw ('Не найден electron.exe по пути: ' + $exe + '. Проверьте интернет или антивирус.')
+    throw ('Не найден electron.exe по пути: ' + $exe + '. Проверьте антивирус.')
   }
   Write-Host '            ✓ Движок приложения установлен и проверен.' -ForegroundColor Green
   Write-Host ''
