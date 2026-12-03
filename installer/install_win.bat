@@ -1,114 +1,79 @@
 @echo off
 chcp 65001 >nul
-color 0B
-title ✦ Aether AI Studio — Установщик (BlackBox)
-
-set "DOWNLOAD_URL=https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/AetherAIStudio_BlackBox.zip"
-set "INSTALL_ROOT=%LOCALAPPDATA%\AetherAIStudio"
-set "INSTALL_DIR=%INSTALL_ROOT%\BlogStudioAI"
-set "TMP_ZIP=%TEMP%\AetherAIStudio_BlackBox.zip"
-
-cls
-echo.
-echo  ================================================================
-echo    ✦ AETHER AI STUDIO — Автоматическая установка (Windows)
-echo  ================================================================
-echo.
-
-:: Шаг 1/6 — Node.js
-echo  [Шаг 1/6] Проверка среды Node.js...
-where node >nul 2>&1
-if errorlevel 1 (
-  echo            Node.js не найден — скачиваю и устанавливаю Node.js LTS...
-  winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements
-  if errorlevel 1 (
-    color 0C
-    echo  [ОШИБКА] Не удалось поставить Node.js автоматически.
-    echo           Откроется сайт nodejs.org — установите LTS и запустите файл снова.
-    start https://nodejs.org/en/download
-    pause
-    exit /b 1
-  )
-  set "PATH=%ProgramFiles%\nodejs;%PATH%"
-)
-for /f "delims=" %%v in ('node -v') do echo            ✓ Node.js %%v готов.
-echo.
-
-:: Шаг 2/6 — FFmpeg
-echo  [Шаг 2/6] Проверка FFmpeg (для монтажа Reels)...
-where ffmpeg >nul 2>&1
-if errorlevel 1 (
-  echo            Устанавливаю FFmpeg в фоне...
-  winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements >nul 2>&1
-  echo            ✓ FFmpeg установлен.
-) else (
-  echo            ✓ FFmpeg уже установлен.
-)
-echo.
-
-:: Шаг 3/6 — Скачивание защищённого BlackBox-контейнера с прогресс-баром
-echo  [Шаг 3/6] Скачивание защищённого контейнера Aether AI Studio...
-echo            Источник: GitHub Releases (AetherAIStudio_BlackBox.zip)
-echo.
-curl.exe -fL --progress-bar "%DOWNLOAD_URL%" -o "%TMP_ZIP%"
-if errorlevel 1 (
-  color 0C
-  echo.
-  echo  [ОШИБКА] Не удалось скачать дистрибутив. Проверьте интернет-соединение.
-  pause
-  exit /b 1
-)
-echo            ✓ Архив успешно скачан.
-echo.
-
-:: Шаг 4/6 — Распаковка и криптографическая проверка Ed25519
-echo  [Шаг 4/6] Распаковка и проверка цифровой подписи Ed25519...
-if exist "%INSTALL_DIR%" rmdir /s /q "%INSTALL_DIR%"
-mkdir "%INSTALL_ROOT%" >nul 2>&1
-powershell -NoProfile -Command "Expand-Archive -Path '%TMP_ZIP%' -DestinationPath '%INSTALL_ROOT%' -Force"
-del /f /q "%TMP_ZIP%" >nul 2>&1
-cd /d "%INSTALL_DIR%"
-node launcher.js --verify-only
-if errorlevel 1 (
-  color 0C
-  echo  [ОШИБКА] Подпись контейнера повреждена! Установка прервана.
-  pause
-  exit /b 1
-)
-echo            ✓ Подлинность контейнера подтверждена (Ed25519).
-echo.
-
-:: Шаг 5/6 — Скачивание движка Electron
-echo  [Шаг 5/6] Скачивание и настройка движка приложения (~110 МБ, 20–40 сек)...
-call npm install --no-audit --no-fund --progress=true
-if errorlevel 1 (
-  color 0C
-  echo  [ОШИБКА] Ошибка при установке Electron.
-  pause
-  exit /b 1
-)
-echo            ✓ Движок приложения установлен.
-echo.
-
-:: Шаг 6/6 — Создание тихого ярлыка (без чёрной консоли) и автозапуск
-echo  [Шаг 6/6] Создание ярлыка на Рабочем столе и запуск Aether AI Studio...
-(
-  echo Set sh = CreateObject^("WScript.Shell"^)
-  echo sh.CurrentDirectory = "%INSTALL_DIR%"
-  echo If CreateObject^("Scripting.FileSystemObject"^).FileExists^("%USERPROFILE%\freellmapi\server\dist\index.js"^) Then
-  echo   sh.Run "cmd /c netstat -ano | findstr "":3001 "" >nul || (cd /d ""%USERPROFILE%\freellmapi\server"" && node dist\index.js)", 0, False
-  echo End If
-  echo sh.Run """%INSTALL_DIR%\node_modules\electron\dist\electron.exe"" .", 0, False
-) > "%INSTALL_DIR%\Launch-Silent.vbs"
-
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut(([Environment]::GetFolderPath('Desktop')+'\Aether AI Studio.lnk')); $s.TargetPath='wscript.exe'; $s.Arguments='\"%INSTALL_DIR%\Launch-Silent.vbs\"'; $s.WorkingDirectory='%INSTALL_DIR%'; $s.IconLocation='%INSTALL_DIR%\node_modules\electron\dist\electron.exe,0'; $s.Save()"
-
-color 0A
-echo.
-echo  ================================================================
-echo    ✅ УСТАНОВКА ЗАВЕРШЕНА! Ярлык создан на Рабочем столе.
-echo    🚀 Запускаю Aether AI Studio...
-echo  ================================================================
-start "" wscript.exe "%INSTALL_DIR%\Launch-Silent.vbs"
-timeout /t 2 /nobreak >nul
-exit /b 0
+title Aether AI Studio - Installer
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+"$ErrorActionPreference = 'Stop'; ^
+try { ^
+  Clear-Host; ^
+  Write-Host ''; ^
+  Write-Host '  ================================================================' -ForegroundColor Cyan; ^
+  Write-Host '    AETHER AI STUDIO - Automatic Installer (Windows BlackBox)' -ForegroundColor White; ^
+  Write-Host '  ================================================================' -ForegroundColor Cyan; ^
+  Write-Host ''; ^
+  $url = 'https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/AetherAIStudio_BlackBox.zip'; ^
+  $root = Join-Path $env:LOCALAPPDATA 'AetherAIStudio'; ^
+  $appDir = Join-Path $root 'BlogStudioAI'; ^
+  $zip = Join-Path $env:TEMP 'AetherAIStudio_BlackBox.zip'; ^
+  Write-Host '  [Step 1/6] Checking Node.js...' -ForegroundColor Yellow; ^
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { ^
+    Write-Host '             Node.js not found - installing Node.js LTS via winget...' -ForegroundColor Gray; ^
+    winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements; ^
+    $env:Path = [System.Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path','User'); ^
+  }; ^
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js is required. Please install from https://nodejs.org and re-run.' }; ^
+  Write-Host ('             OK: Node.js ' + (node -v)) -ForegroundColor Green; ^
+  Write-Host ''; ^
+  Write-Host '  [Step 2/6] Checking FFmpeg (for Reels)...' -ForegroundColor Yellow; ^
+  if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { ^
+    Write-Host '             Installing FFmpeg via winget...' -ForegroundColor Gray; ^
+    winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements | Out-Null; ^
+  }; ^
+  Write-Host '             OK: FFmpeg checked.' -ForegroundColor Green; ^
+  Write-Host ''; ^
+  Write-Host '  [Step 3/6] Downloading protected BlackBox container...' -ForegroundColor Yellow; ^
+  & curl.exe -fL --progress-bar $url -o $zip; ^
+  if ($LASTEXITCODE -ne 0) { throw 'Download failed. Check internet connection.' }; ^
+  Write-Host '             OK: Archive downloaded.' -ForegroundColor Green; ^
+  Write-Host ''; ^
+  Write-Host '  [Step 4/6] Extracting and verifying Ed25519 signature...' -ForegroundColor Yellow; ^
+  if (Test-Path $appDir) { Remove-Item $appDir -Recurse -Force }; ^
+  New-Item -ItemType Directory -Path $root -Force | Out-Null; ^
+  Expand-Archive -Path $zip -DestinationPath $root -Force; ^
+  Remove-Item $zip -Force -ErrorAction SilentlyContinue; ^
+  Set-Location $appDir; ^
+  & node launcher.js --verify-only; ^
+  if ($LASTEXITCODE -ne 0) { throw 'Ed25519 container signature verification failed!' }; ^
+  Write-Host '             OK: Container authenticity verified.' -ForegroundColor Green; ^
+  Write-Host ''; ^
+  Write-Host '  [Step 5/6] Downloading Electron engine (~110 MB, 20-40 sec)...' -ForegroundColor Yellow; ^
+  & npm install --no-audit --no-fund --progress=true; ^
+  if ($LASTEXITCODE -ne 0) { throw 'npm install failed.' }; ^
+  Write-Host '             OK: Engine ready.' -ForegroundColor Green; ^
+  Write-Host ''; ^
+  Write-Host '  [Step 6/6] Creating silent Desktop shortcut and launching...' -ForegroundColor Yellow; ^
+  $vbs = Join-Path $appDir 'Launch-Silent.vbs'; ^
+  $exe = Join-Path $appDir 'node_modules\electron\dist\electron.exe'; ^
+  $vbsBody = \"Set sh = CreateObject(`\"WScript.Shell`\")`r`nsh.CurrentDirectory = `\"$appDir`\"`r`nsh.Run `\"`\"\"$exe`\"`\" .`\", 0, False`r`n\"; ^
+  [System.IO.File]::WriteAllText($vbs, $vbsBody, [System.Text.UTF8Encoding]::new($false)); ^
+  $desk = [Environment]::GetFolderPath('Desktop'); ^
+  $lnk = Join-Path $desk 'Aether AI Studio.lnk'; ^
+  $ws = New-Object -ComObject WScript.Shell; ^
+  $sc = $ws.CreateShortcut($lnk); ^
+  $sc.TargetPath = 'wscript.exe'; ^
+  $sc.Arguments = \"`\"$vbs`\"\"; ^
+  $sc.WorkingDirectory = $appDir; ^
+  $sc.IconLocation = \"$exe,0\"; ^
+  $sc.Save(); ^
+  Write-Host ''; ^
+  Write-Host '  ================================================================' -ForegroundColor Green; ^
+  Write-Host '    DONE! Desktop shortcut created. Launching Aether AI Studio...' -ForegroundColor Green; ^
+  Write-Host '  ================================================================' -ForegroundColor Green; ^
+  Start-Process 'wscript.exe' -ArgumentList \"`\"$vbs`\"\"; ^
+  Start-Sleep -Seconds 2; ^
+} catch { ^
+  Write-Host ''; ^
+  Write-Host ('  [ERROR] ' + $_.Exception.Message) -ForegroundColor Red; ^
+  Read-Host '  Press Enter to close'; ^
+  exit 1; ^
+}"
+if errorlevel 1 pause
