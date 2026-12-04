@@ -95,7 +95,7 @@ if [ ! -f "$FREELLM_DIR/server/dist/index.js" ] || [ ! -f "$FREELLM_DIR/node_mod
   (cd "$FREELLM_DIR" && "$NODE_DIR/bin/npm" install --workspace=shared --workspace=server --no-audit --no-fund && "$NODE_DIR/bin/npm" run build:server)
 fi
 if ! lsof -i :3001 >/dev/null 2>&1; then
-  (cd "$FREELLM_DIR/server" && nohup "$NODE_DIR/bin/node" dist/index.js >/tmp/freellmapi.log 2>&1 &)
+  (cd "$FREELLM_DIR/server" && env -u FREEAPI_CONFIG_PATH -u FREEAPI_CONFIG_JSON -u FREEAPI_DB_PATH nohup "$NODE_DIR/bin/node" dist/index.js >/tmp/freellmapi.log 2>&1 &)
   for i in 1 2 3 4 5 6 7 8 9 10; do
     sleep 1
     if lsof -i :3001 >/dev/null 2>&1; then break; fi
@@ -130,7 +130,7 @@ cat > "$APP_BUNDLE/Contents/MacOS/AetherAIStudio" << EOF
 export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:\$PATH"
 if [ -f "$INSTALL_DIR/freellmapi/server/dist/index.js" ]; then
   if ! lsof -i :3001 >/dev/null 2>&1; then
-    (cd "$INSTALL_DIR/freellmapi/server" && nohup node dist/index.js >/tmp/freellmapi.log 2>&1 &)
+    (cd "$INSTALL_DIR/freellmapi/server" && env -u FREEAPI_CONFIG_PATH -u FREEAPI_CONFIG_JSON -u FREEAPI_DB_PATH nohup "$NODE_DIR/bin/node" dist/index.js >/tmp/freellmapi.log 2>&1 &)
     sleep 2
   fi
 fi

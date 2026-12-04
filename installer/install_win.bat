@@ -116,6 +116,9 @@ try {
   $portOpen = $false
   try { $tc = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 3001); $portOpen = $true; $tc.Close() } catch {}
   if (-not $portOpen -and (Test-Path $flmEntry)) {
+    Remove-Item Env:FREEAPI_CONFIG_PATH -ErrorAction SilentlyContinue
+    Remove-Item Env:FREEAPI_CONFIG_JSON -ErrorAction SilentlyContinue
+    Remove-Item Env:FREEAPI_DB_PATH -ErrorAction SilentlyContinue
     $flmLog = Join-Path $root 'freellmapi.log'
     Start-Process -FilePath $nodeExe -ArgumentList 'dist\index.js' -WorkingDirectory (Join-Path $flmDir 'server') -RedirectStandardOutput $flmLog -RedirectStandardError (Join-Path $root 'freellmapi.err.log') -WindowStyle Hidden
     for ($i = 0; $i -lt 12; $i++) {

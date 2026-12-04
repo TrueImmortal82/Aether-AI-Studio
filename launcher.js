@@ -160,8 +160,13 @@ function ensureLocalFreeLlm() {
         const fd = fs.openSync(path.join(logDir, "freellmapi.log"), "a");
         flmStdio = ["ignore", fd, fd];
       } catch (_) {}
+      const flmEnv = { ...process.env };
+      delete flmEnv.FREEAPI_CONFIG_PATH;
+      delete flmEnv.FREEAPI_CONFIG_JSON;
+      delete flmEnv.FREEAPI_DB_PATH;
       const p = spawn(nodeBin, [entry], {
         cwd: path.dirname(path.dirname(entry)),
+        env: flmEnv,
         detached: true,
         stdio: flmStdio,
         windowsHide: true,
