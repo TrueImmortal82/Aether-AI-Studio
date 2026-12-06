@@ -175,7 +175,7 @@ if [ -f "$INSTALL_DIR/freellmapi/server/dist/index.js" ]; then
   fi
 fi
 cd "$APP_DIR"
-exec "$APP_DIR/node_modules/.bin/electron" . >/tmp/aether-studio.log 2>&1
+exec "$APP_DIR/node_modules/.bin/electron" "$APP_DIR" >/tmp/aether-studio.log 2>&1
 EOF
 chmod +x "$TARGET_APP/Contents/MacOS/AetherAIStudio"
 ln -sfn "$TARGET_APP" "$HOME/Desktop/Aether AI Studio.app"
