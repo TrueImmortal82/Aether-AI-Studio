@@ -166,8 +166,13 @@ if [ -d "$ELECTRON_APP" ]; then
 APKG
   cat > "$TARGET_APP/Contents/Resources/app/index.js" << AJS
 process.env.PATH = "${NODE_DIR}/bin:/opt/homebrew/bin:/usr/local/bin:" + (process.env.PATH || "");
-process.chdir("${APP_DIR}");
-require("${APP_DIR}/launcher.js");
+if (process.env.AETHER_MAIN_ENTRY) {
+  process.chdir(require("path").dirname(process.env.AETHER_MAIN_ENTRY));
+  require(process.env.AETHER_MAIN_ENTRY);
+} else {
+  process.chdir("${APP_DIR}");
+  require("${APP_DIR}/launcher.js");
+}
 AJS
   xattr -cr "$TARGET_APP" 2>/dev/null || true
 else
