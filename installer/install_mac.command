@@ -74,8 +74,8 @@ if [ -x "$UV_BIN" ]; then
     "$UV_BIN" venv --python 3.12 --clear "$VENV_DIR" >/dev/null 2>&1 || true
   fi
   if [ -x "$VENV_DIR/bin/python3" ]; then
-    echo "          Устанавливаю Сбер GigaAM v3 (onnx-asr) и медиа-библиотеки..."
-    "$UV_BIN" pip install --python "$VENV_DIR/bin/python3" "onnx-asr[cpu,hub]" SpeechRecognition Pillow edge-tts >/dev/null 2>&1 || true
+    echo "          Устанавливаю Сбер GigaAM v3 (onnx-asr), портативный FFmpeg и медиа-библиотеки..."
+    "$UV_BIN" pip install --python "$VENV_DIR/bin/python3" "onnx-asr[cpu,hub]" imageio-ffmpeg SpeechRecognition Pillow edge-tts >/dev/null 2>&1 || true
   fi
 fi
 echo "          ✓ Среда медиа и портативный GigaAM v3 готовы."

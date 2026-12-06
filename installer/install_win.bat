@@ -71,7 +71,7 @@ try {
         & $uvExe venv --python 3.12 --clear $venvDir | Out-Null
       }
       if (Test-Path $venvPy) {
-        & $uvExe pip install --python $venvPy 'onnx-asr[cpu,hub]' SpeechRecognition Pillow edge-tts | Out-Null
+        & $uvExe pip install --python $venvPy 'onnx-asr[cpu,hub]' imageio-ffmpeg SpeechRecognition Pillow edge-tts | Out-Null
       }
     }
   } catch {}
