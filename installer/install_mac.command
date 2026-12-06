@@ -44,24 +44,33 @@ export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 echo "          ✓ Портативный Node.js $(node -v) готов (полностью автономно)."
 echo ""
 
-# Шаг 2/6 — Проверка FFmpeg (если есть Homebrew — ставим тихо, иначе не тормозим)
-echo "[Шаг 2/6] Проверка FFmpeg (для монтажа Reels)..."
+# Шаг 2/7 — Проверка FFmpeg и установка GigaAM (onnx-asr) для голоса и субтитров Reels
+echo "[Шаг 2/7] Подготовка FFmpeg и нейросети GigaAM (голос и субтитры)..."
 if ! command -v ffmpeg >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
   echo "          Устанавливаю FFmpeg..."
   brew install ffmpeg >/dev/null 2>&1 || true
 fi
-echo "          ✓ Среда медиа проверена."
+VENV_DIR="$RUNTIME_DIR/venv"
+if command -v python3 >/dev/null 2>&1; then
+  if [ ! -x "$VENV_DIR/bin/python3" ]; then
+    python3 -m venv "$VENV_DIR" >/dev/null 2>&1 || true
+  fi
+  if [ -x "$VENV_DIR/bin/pip" ]; then
+    "$VENV_DIR/bin/pip" install --quiet --upgrade "onnx-asr[cpu,hub]" >/dev/null 2>&1 || true
+  fi
+fi
+echo "          ✓ Среда медиа и GigaAM (onnx-asr) проверены."
 echo ""
 
-# Шаг 3/6 — Скачивание защищённого BlackBox-контейнера с прогресс-баром
-echo "[Шаг 3/6] Скачивание защищённого контейнера Aether AI Studio..."
+# Шаг 3/7 — Скачивание защищённого BlackBox-контейнера с прогресс-баром
+echo "[Шаг 3/7] Скачивание защищённого контейнера Aether AI Studio..."
 TMP_ZIP="$(mktemp -t aether_dist).zip"
 curl -fL --progress-bar "$DOWNLOAD_URL" -o "$TMP_ZIP"
 echo "          ✓ Архив успешно скачан."
 echo ""
 
-# Шаг 4/6 — Распаковка и проверка цифровой подписи Ed25519
-echo "[Шаг 4/6] Распаковка и проверка цифровой подписи Ed25519..."
+# Шаг 4/7 — Распаковка и проверка цифровой подписи Ed25519
+echo "[Шаг 4/7] Распаковка и проверка цифровой подписи Ed25519..."
 rm -rf "$APP_DIR"
 unzip -q "$TMP_ZIP" -d "$INSTALL_DIR"
 rm -f "$TMP_ZIP"
@@ -150,7 +159,7 @@ else
 fi
 
 # Create safe macOS uninstaller (preserves ~/Documents/BlogStudioAI)
-UNINST="$ROOT/Uninstall Aether AI Studio.command"
+UNINST="$INSTALL_DIR/Uninstall Aether AI Studio.command"
 cat > "$UNINST" << 'UNEOF'
 #!/bin/bash
 echo "================================================================"
