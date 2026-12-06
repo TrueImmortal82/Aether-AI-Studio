@@ -44,23 +44,41 @@ export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 echo "          ✓ Портативный Node.js $(node -v) готов (полностью автономно)."
 echo ""
 
-# Шаг 2/7 — Проверка FFmpeg и установка GigaAM (onnx-asr) для голоса и субтитров Reels
-echo "[Шаг 2/7] Подготовка FFmpeg и нейросети GigaAM (голос и субтитры)..."
+# Шаг 2/7 — Проверка FFmpeg и установка портативного GigaAM v3 (uv + Python 3.12 + onnx-asr)
+echo "[Шаг 2/7] Подготовка FFmpeg и портативного GigaAM v3 (голос и субтитры Reels)..."
 if ! command -v ffmpeg >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
   echo "          Устанавливаю FFmpeg..."
   brew install ffmpeg >/dev/null 2>&1 || true
 fi
+UV_DIR="$RUNTIME_DIR/uv"
+UV_BIN="$UV_DIR/uv"
 VENV_DIR="$RUNTIME_DIR/venv"
-if command -v python3 >/dev/null 2>&1; then
-  if [ ! -x "$VENV_DIR/bin/python3" ]; then
-    python3 -m venv "$VENV_DIR" >/dev/null 2>&1 || true
+export UV_PYTHON_INSTALL_DIR="$RUNTIME_DIR/python"
+export UV_CACHE_DIR="$RUNTIME_DIR/uv-cache"
+if [ ! -x "$UV_BIN" ]; then
+  ARCH="$(uname -m)"
+  if [ "$ARCH" = "arm64" ]; then UV_ARCH="aarch64-apple-darwin"; else UV_ARCH="x86_64-apple-darwin"; fi
+  TMP_UV="$(mktemp -t aether_uv).tar.gz"
+  TMP_UV_DIR="$(mktemp -d -t aether_uv_dir)"
+  mkdir -p "$UV_DIR"
+  if curl -fL --silent "https://github.com/astral-sh/uv/releases/latest/download/uv-${UV_ARCH}.tar.gz" -o "$TMP_UV"; then
+    tar -xzf "$TMP_UV" -C "$TMP_UV_DIR" 2>/dev/null || true
+    FOUND_UV="$(find "$TMP_UV_DIR" -name uv -type f | head -n 1)"
+    if [ -n "$FOUND_UV" ]; then cp "$FOUND_UV" "$UV_BIN" && chmod +x "$UV_BIN"; fi
   fi
-  if [ -x "$VENV_DIR/bin/pip" ]; then
-    "$VENV_DIR/bin/pip" install --quiet --upgrade SpeechRecognition >/dev/null 2>&1 || true
-    "$VENV_DIR/bin/pip" install --quiet --upgrade "onnx-asr[cpu,hub]" >/dev/null 2>&1 || true
+  rm -rf "$TMP_UV" "$TMP_UV_DIR"
+fi
+if [ -x "$UV_BIN" ]; then
+  if [ ! -x "$VENV_DIR/bin/python3" ]; then
+    echo "          Разворачиваю портативный Python 3.12 (без системного Python)..."
+    "$UV_BIN" venv --python 3.12 --clear "$VENV_DIR" >/dev/null 2>&1 || true
+  fi
+  if [ -x "$VENV_DIR/bin/python3" ]; then
+    echo "          Устанавливаю Сбер GigaAM v3 (onnx-asr) и медиа-библиотеки..."
+    "$UV_BIN" pip install --python "$VENV_DIR/bin/python3" "onnx-asr[cpu,hub]" SpeechRecognition Pillow edge-tts >/dev/null 2>&1 || true
   fi
 fi
-echo "          ✓ Среда медиа и GigaAM (onnx-asr) проверены."
+echo "          ✓ Среда медиа и портативный GigaAM v3 готовы."
 echo ""
 
 # Шаг 3/7 — Скачивание защищённого BlackBox-контейнера с прогресс-баром

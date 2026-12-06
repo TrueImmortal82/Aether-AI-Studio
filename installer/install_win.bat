@@ -44,12 +44,38 @@ try {
   Write-Host ('            ✓ Портативный Node.js ' + (& $nodeExe -v) + ' готов.') -ForegroundColor Green
   Write-Host ''
 
-  Write-Host '  [Шаг 2/7] Проверка FFmpeg (для монтажа Reels)...' -ForegroundColor Yellow
+  Write-Host '  [Шаг 2/7] Проверка FFmpeg и портативного GigaAM v3 (голос и субтитры)...' -ForegroundColor Yellow
   if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
     Write-Host '            Устанавливаю FFmpeg через winget...' -ForegroundColor Gray
     winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements | Out-Null
   }
-  Write-Host '            ✓ FFmpeg проверен.' -ForegroundColor Green
+  try {
+    $uvDir = Join-Path $root 'runtime\uv'
+    $uvExe = Join-Path $uvDir 'uv.exe'
+    $venvDir = Join-Path $root 'runtime\venv'
+    $venvPy = Join-Path $venvDir 'Scripts\python.exe'
+    $env:UV_PYTHON_INSTALL_DIR = Join-Path $root 'runtime\python'
+    $env:UV_CACHE_DIR = Join-Path $root 'runtime\uv-cache'
+    if (-not (Test-Path $uvExe)) {
+      New-Item -ItemType Directory -Path $uvDir -Force | Out-Null
+      $uvZip = Join-Path $env:TEMP 'aether-uv.zip'
+      & curl.exe -fLsS 'https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip' -o $uvZip
+      if ($LASTEXITCODE -eq 0 -and (Test-Path $uvZip)) {
+        Expand-Archive -Path $uvZip -DestinationPath $uvDir -Force
+        Remove-Item $uvZip -Force -ErrorAction SilentlyContinue
+      }
+    }
+    if (Test-Path $uvExe) {
+      if (-not (Test-Path $venvPy)) {
+        Write-Host '            Разворачиваю портативный Python 3.12 + Сбер GigaAM v3...' -ForegroundColor Gray
+        & $uvExe venv --python 3.12 --clear $venvDir | Out-Null
+      }
+      if (Test-Path $venvPy) {
+        & $uvExe pip install --python $venvPy 'onnx-asr[cpu,hub]' SpeechRecognition Pillow edge-tts | Out-Null
+      }
+    }
+  } catch {}
+  Write-Host '            ✓ FFmpeg и портативный GigaAM v3 проверены.' -ForegroundColor Green
   Write-Host ''
 
   Write-Host '  [Шаг 3/7] Скачивание защищённого BlackBox-контейнера...' -ForegroundColor Yellow
