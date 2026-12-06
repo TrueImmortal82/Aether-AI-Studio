@@ -56,6 +56,7 @@ if command -v python3 >/dev/null 2>&1; then
     python3 -m venv "$VENV_DIR" >/dev/null 2>&1 || true
   fi
   if [ -x "$VENV_DIR/bin/pip" ]; then
+    "$VENV_DIR/bin/pip" install --quiet --upgrade SpeechRecognition >/dev/null 2>&1 || true
     "$VENV_DIR/bin/pip" install --quiet --upgrade "onnx-asr[cpu,hub]" >/dev/null 2>&1 || true
   fi
 fi
