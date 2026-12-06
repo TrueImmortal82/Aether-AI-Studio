@@ -148,15 +148,21 @@ exec "$APP_DIR/node_modules/.bin/electron" . >/tmp/aether-studio.log 2>&1
 EOF
 chmod +x "$APP_BUNDLE/Contents/MacOS/AetherAIStudio"
 
-# Register in macOS Applications (Spotlight & Launchpad)
+# Close any previously running Aether AI Studio instances so Dock icons don't duplicate
+pkill -f "BlogStudioAI" 2>/dev/null || true
+pkill -f "AetherAIStudio" 2>/dev/null || true
+
+# Register single canonical .app in Applications, and symlink on Desktop (no duplicate bundles!)
 mkdir -p "$HOME/Applications"
 if [ -w "/Applications" ]; then
-  rm -rf "/Applications/Aether AI Studio.app"
-  cp -R "$APP_BUNDLE" "/Applications/Aether AI Studio.app"
+  TARGET_APP="/Applications/Aether AI Studio.app"
 else
-  rm -rf "$HOME/Applications/Aether AI Studio.app"
-  cp -R "$APP_BUNDLE" "$HOME/Applications/Aether AI Studio.app"
+  TARGET_APP="$HOME/Applications/Aether AI Studio.app"
 fi
+rm -rf "$TARGET_APP" "/Applications/Aether AI Studio.app" "$HOME/Applications/Aether AI Studio.app" 2>/dev/null || true
+mv "$APP_BUNDLE" "$TARGET_APP"
+ln -sfn "$TARGET_APP" "$HOME/Desktop/Aether AI Studio.app"
+APP_BUNDLE="$TARGET_APP"
 
 # Create safe macOS uninstaller (preserves ~/Documents/BlogStudioAI)
 UNINST="$INSTALL_DIR/Uninstall Aether AI Studio.command"
