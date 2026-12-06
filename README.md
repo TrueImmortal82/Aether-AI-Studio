@@ -2,7 +2,7 @@
 
 # ✦ Aether AI Studio
 
-**Your personal AI producer for Instagram, Carousels, Reels & Creator Operations**
+**Your personal desktop AI producer for Instagram, Threads, Telegram, 3:4 Editorial Carousels, Reels, CapCut & Visual Brandbooks**
 
 [![Language](https://img.shields.io/badge/Language-EN%20%7C%20RU-7c5cff?style=for-the-badge)](README.ru.md)
 [![Release](https://img.shields.io/badge/Release-v1.0.0-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
@@ -11,7 +11,7 @@
 
 **🇬🇧 English** · **[🇷🇺 Русская версия (README.ru.md)](README.ru.md)**
 
-[Download for macOS](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_mac.command) · [Download for Windows](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_win.bat) · [Official Landing](https://drova.tail2a64dd.ts.net/) · [Security Policy](SECURITY.md)
+[Download for Windows](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_win.bat) · [macOS 1-Line Install](#quick-installation-1-click) · [📖 Full Guide PDF (RU)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/download/v1.0.0/Aether_AI_Studio_Full_Guide.pdf) · [🎬 Full HD Video Course (RU)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/download/v1.0.0/Aether_AI_Studio_Full_Course.mp4) · [Security](SECURITY.md)
 
 <br/>
 
@@ -23,42 +23,30 @@
 
 ## ✨ What is Aether AI Studio?
 
-**Aether AI Studio** replaces 10 separate tools (Canva, video editors, subtitle generators, spreadsheets, and manual Instagram posting) with a **single local-first desktop studio**:
+**Aether AI Studio** replaces 10 separate tools (Canva, video editors, subtitle generators, spreadsheets, notes, and manual posting) with a **single local-first Apple Liquid Glass desktop studio**:
 
-- Drop a **URL** (book, product, article, website) or attach **photos/videos (`📎`)** → the studio fetches real covers, renders publication-ready **1080×1350 carousel slides** with live in-chat previews, or edits **9:16 Reels** via FFmpeg + offline Whisper subtitles.
-- Publishes directly inside an **embedded Chromium browser** using real Chrome DevTools Protocol (CDP) mouse & keyboard control — following a strict **Post → Verify → Report** cycle.
-- Includes a standalone **Bento Creator Dashboard (`F2`)** with 4 tabs, pop-out window mode, voice commands, Google Calendar (`.ics`) sync, and 40 rolling local backups.
-
----
-
-## 📸 Visual Tour
-
-<table>
-  <tr>
-    <td width="42%" align="center">
-      <img src="assets/splash_preview.png" alt="Aether AI Studio Splash Screen" width="100%" /><br/>
-      <sub><b>Frameless Splash Screen + Ambient Startup Audio</b><br/>Zero console windows on macOS (.app) & Windows (.lnk)</sub>
-    </td>
-    <td width="58%" align="center">
-      <img src="assets/dashboard_preview.png" alt="Aether AI Studio Bento Dashboard" width="100%" /><br/>
-      <sub><b>Local Bento Dashboard (F2 / Detachable Window)</b><br/>Daily focus, Reels pipeline, Clients/Projects, Finance & Google Calendar</sub>
-    </td>
-  </tr>
-</table>
+- **1 Voice Note → 4 Platforms (`/pack`):** speak an idea into the mic or your personal **Telegram Bot from any phone** → get a Telegram post, Threads series, **3:4 (`1080×1440`) editorial carousel**, and 9:16 Reels script in your exact voice.
+- **Zero-Decay Memory (Vector DB + Knowledge Graph):** 4-layer Brand Memory (`Voice`, `Strategy + 12 Archetypes`, `Brief/TZ`, `Status`) + local hybrid **Vector DB with 1-hop Knowledge Graph** (`Cosine + BM25`), automatic multi-model **HTTP 429 failover**, and 1-click import from **ChatGPT, Claude, Gemini & Notion**.
+- **Real Local Production:** 13 bundled fonts, `3×N` Instagram feed grid preview, **0-word-loss Reels editing**, **3-layer "text behind speaker" Depth Masking**, editable **CapCut Draft Exporter (Mac/Win)**, and print-ready **Visual Brandbook (PDF)**.
 
 ---
 
-## 🚀 Key Capabilities
+## 🚀 Full Feature Set
 
-| Module | What it does |
+| Module | Capabilities |
 |---|---|
-| **🔗 URL / Batch Media (up to 10) → Carousel** | Drop any link (`og:image` + text) or drag-and-drop / attach **up to 10 photos, videos, or audio files (`📎`)** with a live attachment tray (`N/10`) → renders 1080×1350 PNG slides with instant in-chat previews. |
-| **🎬 Talking-Head & Neural Reels Studio** | 1-click **`talking-head`** Reels pipeline (9:16 crop → jump-cut silence removal → `loudnorm` → local Russian **Whisper** subtitles), **Microsoft Edge Neural TTS** (`ru-RU-SvetlanaNeural` / `ru-RU-DmitryNeural` + local **Silero v4** fallback), **record your own voiceover (`🎙`)** directly in chat (`from-images` / `dub`), and Instagram-compliant H.264 High@4.1 + 44.1kHz stereo AAC output. |
-| **🛡️ Anti-Ban Instagram Co-Pilot (CDP)** | Smooth Bezier mouse trajectories, randomized human pacing, and full account tools: profile/following/followers/Reels inspection, Bio editor, Direct & Comments co-pilot with 1-click user confirmation, and **Post → Verify → Report** autoposting with pre-publish text purity guards. |
-| **💬 Direct Auto-Reply Module (ON/OFF)** | Dedicated Anti-Ban Instagram Direct auto-responder with 1-click **ON/OFF** toggle, unique AI replies vs template mode, keyword filter, safe polling interval (`>=45s` + jitter), hourly cap, deduplication, and live reply log. |
-| **📁 Workspaces, Multi-Chat & Memory (`🧠`)** | Antigravity-style **project folders** (`📁 +`) with isolated brand files, media & dashboard, **multiple chats per project (`💬 +`)**, long-term project memory (`brand/memory.md` + `remember_fact`), and rolling context summaries for long conversations. |
-| **📊 Live Instagram Studio Dashboard (`📊`)** | 1-click **`↻ Sync from Instagram`** (real followers, posts, following), automatic visual gallery of rendered Carousels & Reels from `media/output/`, live Direct Auto-Reply feed, Tasks + Google Calendar `.ics` 7-day sync, Finance & Clients, and 40 local backups. |
-| **🎨 Modern Desktop UX** | Custom Aether AI Studio icon (macOS `.app`/Dock & Windows `.lnk`/Taskbar), slim 48px vertical left tool rail, Telegram-style smooth auto-scroll with floating `↓` button, animated `✦ Thinking •••` indicator, RU/EN UI switcher, and 1-click **FreeLLMAPI (300+ free models)** / Custom API / Ollama (`⚙️`). |
+| **⚡ 6 Quick-Action Commands** | Collapsible toolbar above composer: `1 → 4 Platforms`, `Hooks & Trends`, `Carousel 3:4`, `Reels Edit`, `Brandbook`, and `Audit` with hover tooltips. |
+| **📖 Visual Brandbook (PDF) & Archetype Profiler** | Based on *Visual Workbook*: diagnoses **primary & secondary archetypes (%)** during chat or via 5 quick questions, builds a 4-level Values Pyramid, audience avatar, Itten HEX palette (click-to-copy), font pairing, and opens a print-ready `brandbook.html` → **PDF**. |
+| **🖼 Editorial 3:4 Carousels (`1080×1440`)** | 12 archetype palettes, **13 bundled Cyrillic/Latin fonts** + custom `brand/fonts/`, inline `*italic*` emphasis, face-safe photo framing, up to 10 media attachments, and automatic **`3×N` feed grid preview**. |
+| **🎬 Reels 9:16 + CapCut + Behind-Text** | Talking-head editing with **0 lost words** (`±0.12s` word guard), `loudnorm`, local **Whisper** subtitles, 3-layer **Depth-Masking "text behind speaker"** hook, neural/custom voiceover, and editable **CapCut draft export** (separate clips + text tracks). |
+| **🔥 Live Trend & Hook Scanner (`scan_trends`)** | Reads & scrolls the live social tab (IG Reels / Threads / competitors) + searches top-viewed **YouTube Shorts** by niche, outputs 10 tailored hooks (meaning, visual, audio) and saves them to `brand/hooks.md`. |
+| **🛡 Brutally Honest Instagram `/audit`** | Forces live `open_instagram_profile`, gives a zero-flattery 10-point scorecard (packaging, positioning, content, funnel), 2 rewritten Bio options, and TOP-3 weekly fixes. |
+| **🧠 Local Vector DB + Knowledge Graph (RAG)** | Zero-dependency local hybrid Vector DB (`brand/vector_memory.json`) with RU/EN stemming, BM25 + Cosine RRF, and **1-hop entity/semantic graph traversal** across brand files and the last 25 chats. |
+| **🤖 Import from Other AIs** | 1-click `🤖` button imports chats & instructions from **ChatGPT** (`.zip` / `conversations.json`), **Claude** (`projects.json` / `conversations.json` / `.zip`), **Gemini**, **DeepSeek**, and **Notion** (`.md` / `.txt`). |
+| **📱 Personal Telegram Bot (Any Phone)** | 30-second setup via `@BotFather` (no server or static IP). Works on iPhone, Android, or tablet: send voice notes on the go → Whisper transcription + reply in your brand voice. Private owner lock + `/projects`, `/project N`, `/pack`, `/new`. |
+| **📊 Multi-Project Dashboard (`F2`)** | Per-project Instagram `@handle` binding (`↻ Sync IG`), **All Projects** overview tab (total accounts, tasks, content & revenue), Google Calendar `.ics` sync, and **40 rolling backups**. |
+| **💬 Anti-Ban Direct + Comment Keyword Funnel** | Real Chromium + CDP (Bezier mouse curves, human typing jitter, `>=45s` interval, `<=20/hr` cap, unique AI replies) + Reel comment keyword → public reply + Direct link funnel. |
+| **🎨 Apple UI, Safety & 1-Click Updates** | Unified titlebar, Warm Light / IPS Matte Graphite themes, `⌘K / Ctrl+K` Spotlight, **`🎯 Executor` mode**, automatic **HTTP 429 multi-provider failover**, OS Trash deletion, and **1-click GitHub Releases updater** with rollback. |
 
 ---
 
@@ -69,44 +57,18 @@ Open **Terminal** (`⌘ + Space` → type `Terminal` → Enter) and paste:
 ```bash
 curl -fsSL https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_mac.command | bash
 ```
-Installs dependencies, verifies the Ed25519 signature, creates a native **`Aether AI Studio.app`** on your Desktop (no Terminal window on launch), and opens the studio automatically.
 
 ### ⊞ Windows
-Download and double-click **[install_win.bat](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_win.bat)**.  
-Automatically installs dependencies, verifies the Ed25519 signature, creates a silent **`Aether AI Studio`** Desktop shortcut (no black CMD window), and launches the studio immediately.
+Download and double-click **[install_win.bat](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/install_win.bat)**.
 
 ---
 
 ## 🔐 Enterprise BlackBox Security (`BSBBX1`)
 
-Aether AI Studio is distributed as a **signed, encrypted single-file container (`BlogStudioAI.bbx`)** with zero plaintext source code in the public release:
-
-```mermaid
-flowchart LR
-    A["BlogStudioAI.bbx\n(AES-256-GCM + Ed25519)"] --> B["launcher.js\n(Embedded Ed25519 Public Key)"]
-    B -->|1. Verify Ed25519 Signature| C{"Tamper Check"}
-    C -->|Modified 1 bit| D["Fail-Closed Abort"]
-    C -->|Valid Signature| E["License Activation Server\n(Key + MachineID, max 2 devices)"]
-    E -->|2. Valid License| F["Volatile RAM Decryption\n& Session Launch"]
-    F -->|On Exit| G["Auto-Wipe Session Dir"]
-```
-
-- **Verify container authenticity anytime without launching:**
-  ```bash
-  node launcher.js --verify-only
-  # Expected: BSBBX1_VERIFY_OK: Ed25519 publisher signature is 100% VALID.
-  ```
-- **Local-first privacy:** The activation server handles license verification **only**. All AI prompts, Instagram sessions, voice recordings, and dashboard data stay strictly on your machine (`Documents/BlogStudioAI`).
-- **Device binding:** Each license key supports up to **2 devices** by default.
-
----
-
-## 🎓 Built-in 7-Step Interactive Guide
-
-Once activated, press **`🎓`** (or **`F1`**) inside Aether AI Studio to walk through 7 hands-on lessons covering AI setup, brand voice profiling, link-to-carousel creation, Reels editing, Instagram autoposting, and the Bento Dashboard.
-
----
+- **Container protection:** all 114 files are encrypted with **AES-256-GCM** and signed with **Ed25519** (fail-closed verification on every launch and update).
+- **Project safety:** strict workspace path sandboxing, OS Trash only (never permanent delete), non-destructive imports, and 40 rolling Dashboard backups.
+- **Local-First privacy:** all projects, Vector DB, chats, Instagram cookies, and media stay strictly on your machine (`Documents/BlogStudioAI/projects`).
 
 <div align="center">
-  <sub>Built by <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Protected by BSBBX1 (Ed25519 + AES-256-GCM)</sub>
+  <sub>Built by <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Protected by BSBBX1 (Ed25519 + AES-256-GCM) · 18/18 E2E Tests Passing</sub>
 </div>
