@@ -156,7 +156,7 @@ if [ -d "$ELECTRON_APP" ]; then
     cp "$APP_DIR/app-icon.icns" "$TARGET_APP/Contents/Resources/electron.icns"
   fi
   PLIST="$TARGET_APP/Contents/Info.plist"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleName 'Aether AI Studio'" "$PLIST" 2>/dev/null || true
+  # Keep CFBundleName as 'Electron' so macOS Electron finds Contents/Frameworks/Electron Helper.app!
   /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Aether AI Studio'" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Aether AI Studio'" "$PLIST" 2>/dev/null || true
   /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier 'studio.aether.ai'" "$PLIST" 2>/dev/null || true
   rm -rf "$TARGET_APP/Contents/Resources/default_app.asar" "$TARGET_APP/Contents/Resources/app"
