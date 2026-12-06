@@ -135,10 +135,11 @@ echo ""
 # Шаг 7/7 — Создание надёжного macOS Aether AI Studio.app (LSUIElement=true -> строго 1 иконка в Dock, без поломки подписи Electron!)
 echo "[Шаг 7/7] Создание Aether AI Studio.app..."
 
-# Close any previously running Aether AI Studio instances so Dock icons don't duplicate
+# Close any previously running Aether AI Studio instances so Dock icons & SingletonLock don't conflict
 pkill -f "BlogStudioAI" 2>/dev/null || true
 pkill -f "AetherAIStudio" 2>/dev/null || true
 pkill -f "Aether AI Studio.app" 2>/dev/null || true
+pkill -9 Electron 2>/dev/null || true
 
 mkdir -p "$HOME/Applications"
 if [ -w "/Applications" ]; then
