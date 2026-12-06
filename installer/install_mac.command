@@ -139,9 +139,37 @@ exec "$APP_DIR/node_modules/.bin/electron" . >/tmp/aether-studio.log 2>&1
 EOF
 chmod +x "$APP_BUNDLE/Contents/MacOS/AetherAIStudio"
 
+# Register in macOS Applications (Spotlight & Launchpad)
+mkdir -p "$HOME/Applications"
+if [ -w "/Applications" ]; then
+  rm -rf "/Applications/Aether AI Studio.app"
+  cp -R "$APP_BUNDLE" "/Applications/Aether AI Studio.app"
+else
+  rm -rf "$HOME/Applications/Aether AI Studio.app"
+  cp -R "$APP_BUNDLE" "$HOME/Applications/Aether AI Studio.app"
+fi
+
+# Create safe macOS uninstaller (preserves ~/Documents/BlogStudioAI)
+UNINST="$ROOT/Uninstall Aether AI Studio.command"
+cat > "$UNINST" << 'UNEOF'
+#!/bin/bash
+echo "================================================================"
+echo "  Удаление Aether AI Studio"
+echo "  Ваши проекты в ~/Documents/BlogStudioAI останутся нетронутыми."
+echo "================================================================"
+read -p "Удалить Aether AI Studio? (y/n): " CONF
+if [[ ! "$CONF" =~ ^[YyДд]$ ]]; then
+  exit 0
+fi
+pkill -f "AetherAIStudio" 2>/dev/null || true
+rm -rf "/Applications/Aether AI Studio.app" "$HOME/Applications/Aether AI Studio.app" "$HOME/Desktop/Aether AI Studio.app" "$HOME/Applications/AetherAIStudio"
+echo "Готово! Aether AI Studio удалена. Проекты в Документах сохранены."
+UNEOF
+chmod +x "$UNINST"
+
 echo ""
 echo "================================================================"
-echo "  ✅ УСТАНОВКА ЗАВЕРШЕНА! Приложение на Рабочем столе."
+echo "  ✅ УСТАНОВКА ЗАВЕРШЕНА! Приложение добавлено в Программы и на Рабочий стол."
 echo "  🚀 Запускаю Aether AI Studio..."
 echo "================================================================"
 open "$APP_BUNDLE"

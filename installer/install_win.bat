@@ -145,9 +145,61 @@ try {
   if (Test-Path $customIcon) { $sc.IconLocation = $customIcon + ',0' } else { $sc.IconLocation = $exe + ',0' }
   $sc.Save()
 
+  # Start Menu shortcut (so Aether AI Studio appears in Windows Search & Start Menu)
+  $startMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+  $startLnk = Join-Path $startMenuDir 'Aether AI Studio.lnk'
+  $sc2 = $ws.CreateShortcut($startLnk)
+  $sc2.TargetPath = $exe
+  $sc2.Arguments = '.'
+  $sc2.WorkingDirectory = $appDir
+  if (Test-Path $customIcon) { $sc2.IconLocation = $customIcon + ',0' } else { $sc2.IconLocation = $exe + ',0' }
+  $sc2.Save()
+
+  # Create safe uninstaller (preserves Documents\BlogStudioAI user projects!)
+  $uninstBat = Join-Path $root 'uninstall.bat'
+  $uninstContent = @(
+    '@echo off',
+    'chcp 65001 >nul',
+    'title Удаление Aether AI Studio',
+    'echo.',
+    'echo   ================================================================',
+    'echo     Удаление Aether AI Studio',
+    'echo   ================================================================',
+    'echo   Ваши проекты и файлы в Документы\BlogStudioAI останутся нетронутыми.',
+    'echo.',
+    'set /p CONF="  Удалить программу Aether AI Studio? (y/n): "',
+    'if /i not "%CONF%"=="y" if /i not "%CONF%"=="д" exit /b 0',
+    'echo   Закрываю процессы студии...',
+    'taskkill /f /im electron.exe >nul 2>&1',
+    'del /f /q "%USERPROFILE%\Desktop\Aether AI Studio.lnk" >nul 2>&1',
+    'del /f /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Aether AI Studio.lnk" >nul 2>&1',
+    'reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\AetherAIStudio" /f >nul 2>&1',
+    'echo   Удаляю файлы программы...',
+    'start "" /b cmd /c "timeout /t 2 /nobreak >nul & rmdir /s /q \"%LOCALAPPDATA%\AetherAIStudio\""',
+    'echo.',
+    'echo   Готово! Aether AI Studio удалена. Ваши проекты в Документах сохранены.',
+    'pause',
+    'exit /b 0'
+  ) -join "`r`n"
+  [System.IO.File]::WriteAllText($uninstBat, $uninstContent, [System.Text.UTF8Encoding]::new($false))
+
+  # Register in Windows Settings -> Apps -> Installed Apps (HKCU, no admin needed!)
+  $regPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AetherAIStudio'
+  New-Item -Path $regPath -Force | Out-Null
+  Set-ItemProperty -Path $regPath -Name 'DisplayName' -Value 'Aether AI Studio'
+  Set-ItemProperty -Path $regPath -Name 'DisplayVersion' -Value '1.0.0'
+  Set-ItemProperty -Path $regPath -Name 'Publisher' -Value 'Aether AI Studio'
+  Set-ItemProperty -Path $regPath -Name 'InstallLocation' -Value $root
+  Set-ItemProperty -Path $regPath -Name 'DisplayIcon' -Value $(if (Test-Path $customIcon) { $customIcon } else { $exe })
+  Set-ItemProperty -Path $regPath -Name 'UninstallString' -Value "`"$uninstBat`""
+  Set-ItemProperty -Path $regPath -Name 'QuietUninstallString' -Value "cmd /c echo y|`"$uninstBat`""
+  Set-ItemProperty -Path $regPath -Name 'NoModify' -Value 1 -Type DWord
+  Set-ItemProperty -Path $regPath -Name 'NoRepair' -Value 1 -Type DWord
+  Set-ItemProperty -Path $regPath -Name 'EstimatedSize' -Value 350000 -Type DWord
+
   Write-Host ''
   Write-Host '  ================================================================' -ForegroundColor Green
-  Write-Host '    ✅ УСТАНОВКА ЗАВЕРШЕНА! Ярлык создан на Рабочем столе.' -ForegroundColor Green
+  Write-Host '    ✅ УСТАНОВКА ЗАВЕРШЕНА! Зарегистрировано в Приложениях и Пуске.' -ForegroundColor Green
   Write-Host '    🚀 Запускаю Aether AI Studio...' -ForegroundColor Green
   Write-Host '  ================================================================' -ForegroundColor Green
   Start-Process -FilePath $exe -ArgumentList '.' -WorkingDirectory $appDir
