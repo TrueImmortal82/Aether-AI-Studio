@@ -132,8 +132,8 @@ fi
 echo "          ✓ Локальный FreeLLMAPI запущен на 127.0.0.1:3001."
 echo ""
 
-# Шаг 7/7 — Создание настоящего нативного macOS Aether AI Studio.app (1 иконка в Dock, имя «Aether AI Studio» в меню)
-echo "[Шаг 7/7] Создание нативного Aether AI Studio.app..."
+# Шаг 7/7 — Создание надёжного macOS Aether AI Studio.app (LSUIElement=true -> строго 1 иконка в Dock, без поломки подписи Electron!)
+echo "[Шаг 7/7] Создание Aether AI Studio.app..."
 
 # Close any previously running Aether AI Studio instances so Dock icons don't duplicate
 pkill -f "BlogStudioAI" 2>/dev/null || true
@@ -148,34 +148,11 @@ else
 fi
 rm -rf "$TARGET_APP" "/Applications/Aether AI Studio.app" "$HOME/Applications/Aether AI Studio.app" "$HOME/Desktop/Aether AI Studio.app" 2>/dev/null || true
 
-ELECTRON_APP="$APP_DIR/node_modules/electron/dist/Electron.app"
-if [ -d "$ELECTRON_APP" ]; then
-  cp -R "$ELECTRON_APP" "$TARGET_APP"
-  if [ -f "$APP_DIR/app-icon.icns" ]; then
-    cp "$APP_DIR/app-icon.icns" "$TARGET_APP/Contents/Resources/electron.icns"
-  fi
-  PLIST="$TARGET_APP/Contents/Info.plist"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleName 'Aether AI Studio'" "$PLIST" 2>/dev/null || true
-  /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Aether AI Studio'" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Aether AI Studio'" "$PLIST" 2>/dev/null || true
-  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier 'studio.aether.ai'" "$PLIST" 2>/dev/null || true
-  rm -rf "$TARGET_APP/Contents/Resources/default_app.asar" "$TARGET_APP/Contents/Resources/app"
-  mkdir -p "$TARGET_APP/Contents/Resources/app"
-  cat > "$TARGET_APP/Contents/Resources/app/package.json" << 'APKG'
-{"name":"aether-ai-studio","version":"1.0.0","main":"index.js"}
-APKG
-  cat > "$TARGET_APP/Contents/Resources/app/index.js" << AJS
-process.env.PATH = "${NODE_DIR}/bin:/opt/homebrew/bin:/usr/local/bin:" + (process.env.PATH || "");
-process.chdir("${APP_DIR}");
-require("${APP_DIR}/launcher.js");
-AJS
-  xattr -cr "$TARGET_APP" 2>/dev/null || true
-  codesign --force --deep --sign - "$TARGET_APP" >/dev/null 2>&1 || true
-else
-  mkdir -p "$TARGET_APP/Contents/MacOS" "$TARGET_APP/Contents/Resources"
-  if [ -f "$APP_DIR/app-icon.icns" ]; then
-    cp "$APP_DIR/app-icon.icns" "$TARGET_APP/Contents/Resources/AppIcon.icns"
-  fi
-  cat > "$TARGET_APP/Contents/Info.plist" << 'PLIST'
+mkdir -p "$TARGET_APP/Contents/MacOS" "$TARGET_APP/Contents/Resources"
+if [ -f "$APP_DIR/app-icon.icns" ]; then
+  cp "$APP_DIR/app-icon.icns" "$TARGET_APP/Contents/Resources/AppIcon.icns"
+fi
+cat > "$TARGET_APP/Contents/Info.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -185,17 +162,22 @@ else
   <key>CFBundleVersion</key><string>1.0.0</string>
   <key>CFBundleExecutable</key><string>AetherAIStudio</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>LSUIElement</key><false/>
+  <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-  cat > "$TARGET_APP/Contents/MacOS/AetherAIStudio" << EOF
+cat > "$TARGET_APP/Contents/MacOS/AetherAIStudio" << EOF
 #!/bin/bash
 export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:\$PATH"
+if [ -f "$INSTALL_DIR/freellmapi/server/dist/index.js" ]; then
+  if ! lsof -i :3001 >/dev/null 2>&1; then
+    (cd "$INSTALL_DIR/freellmapi/server" && env -u FREEAPI_CONFIG_PATH -u FREEAPI_CONFIG_JSON -u FREEAPI_DB_PATH nohup "$NODE_DIR/bin/node" dist/index.js >/tmp/freellmapi.log 2>&1 &)
+    sleep 2
+  fi
+fi
 cd "$APP_DIR"
 exec "$APP_DIR/node_modules/.bin/electron" . >/tmp/aether-studio.log 2>&1
 EOF
-  chmod +x "$TARGET_APP/Contents/MacOS/AetherAIStudio"
-fi
+chmod +x "$TARGET_APP/Contents/MacOS/AetherAIStudio"
 ln -sfn "$TARGET_APP" "$HOME/Desktop/Aether AI Studio.app"
 APP_BUNDLE="$TARGET_APP"
 
