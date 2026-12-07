@@ -165,11 +165,14 @@ if [ -d "$ELECTRON_APP" ]; then
 {"name":"aether-ai-studio","version":"1.0.0","main":"index.js"}
 APKG
   cat > "$TARGET_APP/Contents/Resources/app/index.js" << AJS
+const fs = require("fs");
+const path = require("path");
 process.env.PATH = "${NODE_DIR}/bin:/opt/homebrew/bin:/usr/local/bin:" + (process.env.PATH || "");
-if (process.env.AETHER_MAIN_ENTRY) {
-  process.chdir(require("path").dirname(process.env.AETHER_MAIN_ENTRY));
+if (process.env.AETHER_MAIN_ENTRY && fs.existsSync(process.env.AETHER_MAIN_ENTRY)) {
+  process.chdir(path.dirname(process.env.AETHER_MAIN_ENTRY));
   require(process.env.AETHER_MAIN_ENTRY);
 } else {
+  delete process.env.AETHER_MAIN_ENTRY;
   process.chdir("${APP_DIR}");
   require("${APP_DIR}/launcher.js");
 }
