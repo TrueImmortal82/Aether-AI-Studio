@@ -103,6 +103,21 @@ rm -f "$HOME/Library/Application Support/Aether AI Studio/BlogStudioAI.bbx"
 rm -rf "/Applications/Aether AI Studio.app"
 ditto "$MNT_DIR/Aether AI Studio.app" "/Applications/Aether AI Studio.app"
 xattr -cr "/Applications/Aether AI Studio.app" 2>/dev/null || true
+# Чистим старые дубли ярлыка в секции "Недавние" Dock после переустановки .app
+python3 - << 'PY' 2>/dev/null || true
+import os, plistlib, subprocess
+p = os.path.expanduser("~/Library/Preferences/com.apple.dock.plist")
+if os.path.exists(p):
+    with open(p, "rb") as f:
+        d = plistlib.load(f)
+    ra = d.get("recent-apps", [])
+    cleaned = [x for x in ra if (x.get("tile-data") or {}).get("file-label") != "Aether AI Studio"]
+    if len(cleaned) != len(ra):
+        d["recent-apps"] = cleaned
+        with open(p, "wb") as f:
+            plistlib.dump(d, f)
+        subprocess.run(["killall", "Dock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+PY
 hdiutil detach "$MNT_DIR" >/dev/null 2>&1 || true
 rm -rf "$MNT_DIR" "$TMP_DMG"
 
