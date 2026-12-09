@@ -66,18 +66,18 @@ fi
 
 # Шаг 3/5 — Скачивание нативного .dmg
 GITHUB_DMG="https://github.com/TrueImmortal82/Aether-AI-Studio/releases/download/v1.0.0/Aether_AI_Studio_mac_${DMG_ARCH}.dmg"
-MIRROR_DMG="https://drova.tail2a64dd.ts.net/downloads/Aether_AI_Studio_mac_${DMG_ARCH}.dmg"
+MIRROR_DMG="https://drova.tail2a64dd.ts.net/releases/Aether_AI_Studio_mac_${DMG_ARCH}.dmg"
 TMP_DMG="/tmp/aether_ai_studio_${DMG_ARCH}.dmg"
 MNT_DIR="/tmp/aether_ai_studio_mnt"
 
 echo "[3/5] Скачиваю Aether_AI_Studio_mac_${DMG_ARCH}.dmg..."
 rm -f "$TMP_DMG"
-if ! curl -fL --progress-bar --connect-timeout 15 "$GITHUB_DMG" -o "$TMP_DMG"; then
-  echo "      GitHub недоступен — пробую резервное зеркало..."
-  curl -fL --progress-bar --connect-timeout 15 "$MIRROR_DMG" -o "$TMP_DMG"
+if ! curl -fL --progress-bar --connect-timeout 10 --max-time 180 "$MIRROR_DMG" -o "$TMP_DMG"; then
+  echo "      Зеркало недоступно — скачиваю с GitHub..."
+  curl -fL --progress-bar --connect-timeout 15 "$GITHUB_DMG" -o "$TMP_DMG"
 fi
 
-echo "[4/5] Устанавливаю Aether AI Studio.app в /Applications..."
+echo "[4/5] Устанавливаю Aether AI Studio.app в /Applications и свежий контейнер..."
 (killall "Aether AI Studio" 2>/dev/null || true)
 (killall "Electron" 2>/dev/null || true)
 sleep 1
@@ -102,9 +102,25 @@ rm -f "$HOME/Library/Application Support/Aether AI Studio/BlogStudioAI.bbx"
 
 rm -rf "/Applications/Aether AI Studio.app"
 ditto "$MNT_DIR/Aether AI Studio.app" "/Applications/Aether AI Studio.app"
+
+# Сразу подтягиваем актуальный 3.3 МБ BlogStudioAI.bbx (без VPN и без зависаний на обновлении!)
+TMP_BBX="/tmp/aether_latest.bbx"
+rm -f "$TMP_BBX"
+echo "      Загружаю свежую сборку BlogStudioAI.bbx (~3.3 МБ)..."
+if ! curl -fsSL --connect-timeout 10 --max-time 45 "https://drova.tail2a64dd.ts.net/releases/BlogStudioAI.bbx" -o "$TMP_BBX"; then
+  curl -fsSL --connect-timeout 15 --max-time 60 "https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/BlogStudioAI.bbx" -o "$TMP_BBX" || true
+fi
+if [ -f "$TMP_BBX" ] && [ "$(wc -c < "$TMP_BBX" | tr -d ' ')" -gt 500000 ] && [ "$(head -c 6 "$TMP_BBX" 2>/dev/null)" = "BSBBX1" ]; then
+  cp "$TMP_BBX" "/Applications/Aether AI Studio.app/Contents/Resources/app/BlogStudioAI.bbx"
+  cp "$TMP_BBX" "$HOME/Library/Application Support/Aether AI Studio/BlogStudioAI.bbx"
+  echo "      ✓ Актуальная сборка BlogStudioAI.bbx установлена!"
+fi
+rm -f "$TMP_BBX"
+
 xattr -cr "/Applications/Aether AI Studio.app" 2>/dev/null || true
-# Чистим старые дубли ярлыка в секции "Недавние" Dock после переустановки .app
-python3 - << 'PY' 2>/dev/null || true
+# Чистим старые дубли ярлыка в секции "Недавние" Dock (только если установлен python3 без триггера Xcode CLI)
+if xcode-select -p >/dev/null 2>&1; then
+  python3 - << 'PY' 2>/dev/null || true
 import os, plistlib, subprocess
 p = os.path.expanduser("~/Library/Preferences/com.apple.dock.plist")
 if os.path.exists(p):
@@ -118,6 +134,7 @@ if os.path.exists(p):
             plistlib.dump(d, f)
         subprocess.run(["killall", "Dock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 PY
+fi
 hdiutil detach "$MNT_DIR" >/dev/null 2>&1 || true
 rm -rf "$MNT_DIR" "$TMP_DMG"
 
