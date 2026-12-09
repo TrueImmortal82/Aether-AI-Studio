@@ -29,6 +29,16 @@ function getLicensePaths(appRef) {
       out.push(path.join(ud, "license.json"));
     } catch (_) {}
   }
+  // Legacy macOS/Windows userData folders for seamless key migration (never ask key twice!)
+  try {
+    const appData = appRef ? appRef.getPath("appData") : (process.platform === "darwin" ? path.join(os.homedir(), "Library", "Application Support") : (process.env.APPDATA || ""));
+    if (appData) {
+      for (const legacy of ["Aether AI Studio", "aether-ai-studio", "blog-studio-ai-blackbox", "Electron"]) {
+        const lp = path.join(appData, legacy, "license.json");
+        if (!out.includes(lp)) out.push(lp);
+      }
+    }
+  } catch (_) {}
   try {
     const docs = appRef ? appRef.getPath("documents") : path.join(os.homedir(), "Documents");
     const dir = path.join(docs, "BlogStudioAI");
@@ -96,16 +106,42 @@ function decryptContainerToSession(parsed, containerKeyHex) {
 
 async function activateOnline(key, serverUrl) {
   const base = (serverUrl || DEFAULT_LICENSE_SERVER).replace(/\/+$/, "");
-  const r = await fetch(`${base}/api/activate`, {
+  const payload = JSON.stringify({
+    key: String(key || "").trim(),
+    machineId: getMachineId(),
+    deviceName: `${os.hostname()} (${os.platform()})`,
+  });
+  const url = `${base}/api/activate`;
+  const reqInit = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      key: String(key || "").trim(),
-      machineId: getMachineId(),
-      deviceName: `${os.hostname()} (${os.platform()})`,
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
+    body: payload,
+  };
+  let r = null;
+  let lastErr = null;
+  // 1. Prefer Electron Chromium net.fetch — respects macOS/Windows system proxy & V2Ray/VPN!
+  try {
+    const { net: electronNet } = require("electron");
+    if (electronNet && typeof electronNet.fetch === "function") {
+      r = await Promise.race([
+        electronNet.fetch(url, reqInit),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("Таймаут подключения (20 сек)")), 20000)),
+      ]);
+    }
+  } catch (e) {
+    lastErr = e;
+  }
+  // 2. Fallback to Node.js native fetch (direct connection)
+  if (!r) {
+    try {
+      r = await fetch(url, { ...reqInit, signal: AbortSignal.timeout(20000) });
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  if (!r) {
+    throw new Error(`Нет связи с сервером активации (${lastErr?.message || "сеть"}). Если включён VPN/V2Ray — попробуйте переключить режим или нажать ещё раз.`);
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok || !j.containerKey) {
     return { ok: false, error: j.error || `HTTP ${r.status}` };
@@ -128,12 +164,47 @@ if (process.argv.includes("--verify-only")) {
 const { app, BrowserWindow, ipcMain, Menu } = require("electron");
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
+const gotLauncherLock = app.requestSingleInstanceLock();
+if (!gotLauncherLock) {
+  app.quit();
+  process.exit(0);
+}
+
+let studioStarted = false;
+let activeSessionDir = "";
+
+function cleanupSessionDir() {
+  if (!activeSessionDir) return;
+  const dir = activeSessionDir;
+  activeSessionDir = "";
+  try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
+}
+
+function cleanupStaleSessions() {
+  try {
+    const tmp = os.tmpdir();
+    const cutoff = Date.now() - 2 * 3600 * 1000;
+    for (const name of fs.readdirSync(tmp)) {
+      if (!name.startsWith("bsai-bbx-")) continue;
+      const full = path.join(tmp, name);
+      try {
+        const st = fs.statSync(full);
+        if (st.isDirectory() && st.mtimeMs < cutoff) {
+          fs.rmSync(full, { recursive: true, force: true });
+        }
+      } catch (_) {}
+    }
+  } catch (_) {}
+}
+
 function ensureLocalFreeLlm() {
   try {
     const candidates = [
+      path.join(os.homedir(), "Applications", "AetherAIStudio", "freellmapi", "server", "dist", "index.js"),
+      process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "AetherAIStudio", "freellmapi", "server", "dist", "index.js") : "",
       path.resolve(__dirname, "..", "freellmapi", "server", "dist", "index.js"),
       path.join(os.homedir(), "freellmapi", "server", "dist", "index.js"),
-    ];
+    ].filter(Boolean);
     const entry = candidates.find((p) => fs.existsSync(p));
     if (!entry) return;
     const net = require("net");
@@ -149,10 +220,15 @@ function ensureLocalFreeLlm() {
       started = true;
       try { sock.destroy(); } catch (_) {}
       const nodeBin = [
+        path.join(os.homedir(), "Applications", "AetherAIStudio", "runtime", "node", "bin", "node"),
+        path.join(os.homedir(), "Applications", "AetherAIStudio", "node", "bin", "node"),
+        process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "AetherAIStudio", "runtime", "node", "node.exe") : "",
         path.resolve(__dirname, "..", "runtime", "node", "node.exe"),
         path.resolve(__dirname, "..", "runtime", "node", "bin", "node"),
+        "/opt/homebrew/bin/node",
+        "/usr/local/bin/node",
         "node",
-      ].find((b) => b === "node" || fs.existsSync(b));
+      ].filter(Boolean).find((b) => b === "node" || fs.existsSync(b));
       let flmStdio = "ignore";
       try {
         const logDir = app.getPath("userData");
@@ -178,44 +254,27 @@ function ensureLocalFreeLlm() {
   } catch (_) {}
 }
 
-function launchDecryptedStudio(sessionDir, serverUrl, activeKey = "") {
+function launchDecryptedStudio(sessionDir, serverUrl, activeKey = "", activeBbxPath = "") {
+  studioStarted = true;
+  activeSessionDir = sessionDir;
   ensureLocalFreeLlm();
-  const appEntry = path.join(sessionDir, "blog-studio-browser", "main.js");
-  const childEnv = {
-    ...process.env,
-    LICENSE_SERVER_URL: serverUrl,
-    AETHER_ACTIVE_KEY: activeKey,
-  };
-  delete childEnv.ELECTRON_RUN_AS_NODE;
+  const appDir = path.join(sessionDir, "blog-studio-browser");
+  const appEntry = path.join(appDir, "main.js");
 
-  let stdio = "ignore";
-  try {
-    const logDir = app.getPath("userData");
-    fs.mkdirSync(logDir, { recursive: true });
-    const logFd = fs.openSync(path.join(logDir, "studio.log"), "a");
-    stdio = ["ignore", logFd, logFd];
-  } catch (_) {}
+  process.env.LICENSE_SERVER_URL = serverUrl;
+  process.env.AETHER_ACTIVE_KEY = activeKey;
+  process.env.AETHER_IN_PROCESS = "1";
+  process.env.AETHER_INSTALL_DIR = __dirname;
+  if (activeBbxPath) process.env.AETHER_BBX_PATH = activeBbxPath;
+  delete process.env.AETHER_MAIN_ENTRY;
 
-  const child = spawn(process.execPath, [appEntry], {
-    cwd: path.join(sessionDir, "blog-studio-browser"),
-    env: childEnv,
-    stdio,
-    windowsHide: false,
-  });
+  app.on("will-quit", cleanupSessionDir);
+  process.on("exit", cleanupSessionDir);
+  process.on("SIGINT", () => { cleanupSessionDir(); process.exit(0); });
+  process.on("SIGTERM", () => { cleanupSessionDir(); process.exit(0); });
 
-  const cleanup = () => {
-    try { fs.rmSync(sessionDir, { recursive: true, force: true }); } catch (_) {}
-  };
-  child.on("error", () => {
-    cleanup();
-    app.exit(1);
-  });
-  child.on("exit", (code) => {
-    cleanup();
-    app.exit(code || 0);
-  });
-  process.on("SIGINT", () => { cleanup(); process.exit(0); });
-  process.on("SIGTERM", () => { cleanup(); process.exit(0); });
+  process.chdir(appDir);
+  require(appEntry);
 }
 
 const GATE_HTML = `<!DOCTYPE html>
@@ -255,15 +314,64 @@ const GATE_HTML = `<!DOCTYPE html>
   b.onclick = go; k.addEventListener("keydown", ev => { if (ev.key === "Enter") go(); });
 </script></body></html>`;
 
-// Keep launcher process alive after gateWin closes while decrypted studio child runs!
+function sealOfflineKey(containerKeyHex) {
+  try {
+    const k = crypto.createHash("sha256").update(getMachineId() + ":aether-grace-v1").digest();
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv("aes-256-gcm", k, iv);
+    const enc = Buffer.concat([cipher.update(String(containerKeyHex), "utf8"), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return Buffer.concat([iv, tag, enc]).toString("base64");
+  } catch (_) {
+    return "";
+  }
+}
+
+function unsealOfflineKey(sealedB64) {
+  try {
+    const raw = Buffer.from(String(sealedB64 || ""), "base64");
+    if (raw.length < 29) return "";
+    const k = crypto.createHash("sha256").update(getMachineId() + ":aether-grace-v1").digest();
+    const decipher = crypto.createDecipheriv("aes-256-gcm", k, raw.subarray(0, 12));
+    decipher.setAuthTag(raw.subarray(12, 28));
+    return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8");
+  } catch (_) {
+    return "";
+  }
+}
+
+// Only prevent premature exit while transitioning from activation gate to studio
 app.on("window-all-closed", (e) => {
-  e.preventDefault();
+  if (!studioStarted) e.preventDefault();
 });
 
 app.whenReady().then(async () => {
+  cleanupStaleSessions();
+  if (process.platform === "darwin" && app.dock) {
+    const dockIcon = path.join(__dirname, "app-icon.png");
+    if (fs.existsSync(dockIcon)) {
+      try { app.dock.setIcon(dockIcon); } catch (_) {}
+    }
+  }
   let parsed;
+  let activeBbxPath = BBX_PATH;
   try {
-    parsed = verifyAndParseContainer(BBX_PATH);
+    const userBbx = path.join(app.getPath("userData"), "BlogStudioAI.bbx");
+    if (fs.existsSync(userBbx) && fs.statSync(userBbx).size > 50000) {
+      const bundledMtime = fs.existsSync(BBX_PATH) ? fs.statSync(BBX_PATH).mtimeMs : 0;
+      if (fs.statSync(userBbx).mtimeMs >= bundledMtime) {
+        try {
+          parsed = verifyAndParseContainer(userBbx);
+          activeBbxPath = userBbx;
+        } catch (_) {
+          parsed = null;
+        }
+      }
+    }
+    if (!parsed) {
+      parsed = verifyAndParseContainer(BBX_PATH);
+      activeBbxPath = BBX_PATH;
+    }
   } catch (e) {
     console.error(e.message);
     app.quit();
@@ -276,14 +384,34 @@ app.whenReady().then(async () => {
     try {
       const res = await activateOnline(saved.key, saved.serverUrl || DEFAULT_LICENSE_SERVER);
       if (res.ok) {
+        saveLauncherLicense(app, {
+          key: saved.key,
+          serverUrl: res.serverUrl,
+          sealedKey: sealOfflineKey(res.containerKey),
+          sealedAt: Date.now(),
+        });
         const sessionDir = decryptContainerToSession(parsed, res.containerKey);
-        launchDecryptedStudio(sessionDir, res.serverUrl, saved.key);
+        launchDecryptedStudio(sessionDir, res.serverUrl, saved.key, activeBbxPath);
         return;
       }
-    } catch (_) {}
+      // Explicit server rejection (revoked/expired): clear offline cache
+      saveLauncherLicense(app, { key: saved.key, serverUrl: saved.serverUrl || DEFAULT_LICENSE_SERVER });
+    } catch (_) {
+      // Network/VPN temporarily unavailable: allow 72-hour machine-bound offline grace launch!
+      const ageMs = Date.now() - Number(saved.sealedAt || 0);
+      if (saved.sealedKey && ageMs >= 0 && ageMs < 72 * 3600 * 1000) {
+        const offlineKey = unsealOfflineKey(saved.sealedKey);
+        if (offlineKey) {
+          const sessionDir = decryptContainerToSession(parsed, offlineKey);
+          launchDecryptedStudio(sessionDir, saved.serverUrl || DEFAULT_LICENSE_SERVER, saved.key, activeBbxPath);
+          return;
+        }
+      }
+    }
   }
 
   if (process.platform === "darwin" && app.dock) {
+    try { app.dock.show(); } catch (_) {}
     const dockIcon = path.join(__dirname, "app-icon.png");
     if (fs.existsSync(dockIcon)) {
       try { app.dock.setIcon(dockIcon); } catch (_) {}
@@ -313,16 +441,24 @@ app.whenReady().then(async () => {
     ]).popup();
   });
   gateWin.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(GATE_HTML));
+  gateWin.on("closed", () => {
+    if (!studioStarted) app.quit();
+  });
 
   ipcMain.handle("bbx:activate", async (_, { key, serverUrl }) => {
     try {
       const cleanKey = String(key || "").trim().toUpperCase();
       const res = await activateOnline(cleanKey, serverUrl);
       if (!res.ok) return res;
-      saveLauncherLicense(app, { key: cleanKey, serverUrl: res.serverUrl });
+      saveLauncherLicense(app, {
+        key: cleanKey,
+        serverUrl: res.serverUrl,
+        sealedKey: sealOfflineKey(res.containerKey),
+        sealedAt: Date.now(),
+      });
       const sessionDir = decryptContainerToSession(parsed, res.containerKey);
-      launchDecryptedStudio(sessionDir, res.serverUrl, cleanKey);
-      setTimeout(() => { try { if (!gateWin.isDestroyed()) gateWin.close(); } catch (_) {} }, 250);
+      launchDecryptedStudio(sessionDir, res.serverUrl, cleanKey, activeBbxPath);
+      setTimeout(() => { try { if (!gateWin.isDestroyed()) gateWin.close(); } catch (_) {} }, 500);
       return { ok: true };
     } catch (err) {
       return { ok: false, error: err.message };
