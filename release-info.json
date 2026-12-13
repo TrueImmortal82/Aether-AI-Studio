@@ -1,11 +1,9 @@
 {
-  "version": "v1.3.2",
-  "date": "11.12.2026",
+  "version": "v1.3.3",
+  "date": "13.12.2026",
   "highlights": [
-    "Шаблоны карусели доведены до конца: все темы редактора синхронизированы с AI-рендером, экспорт PNG и рендер из чата выглядят как в превью (масштабируемые отступы/шрифты, центровка, сплит и рамка)",
-    "Экспорт в CapCut: передаётся трим клипа и субтитры в локальном времени клипа, локальный фолбэк-папка при отсутствии CapCut, поиск ffprobe, draft_content.json",
-    "Reels: фикс падения CapCut-экспорта (DOM), Concat открывается по выбранному клипу",
-    "Инструмент delete_instagram_post (только по явной просьбе, с confirm) и жёсткий запрет в промпте на отказы и враньё о выполненных действиях",
-    "Простой вид редактора карусели: 14 сложных блоков настроек спрятаны под кнопку «Все настройки» с запоминанием выбора"
+    "Ребрендинг в AILI Studio: новый 3D-логотип с оптической дисперсией, тёмный пространственный интерфейс Dark Spatial UI (#050508 + Amethyst/Lavender + Aurora Glass)",
+    "7 новых дизайн-скиллов (editorial-visual-architect, dark-spatial-ui, architectural-brutalism, saas-minimalist-design, surrealist-arthouse, tactile-retro-collage, warm-editorial-storytelling) и тема dark_spatial",
+    "Публикация в Threads (publish_threads_post), проверенная вставка подписи в Instagram и редактирование подписи (edit_instagram_caption), HTML-превью каруселей в чате"
   ]
 }
