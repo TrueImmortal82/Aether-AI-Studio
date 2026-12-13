@@ -1,9 +1,9 @@
 {
-  "version": "v1.3.3",
+  "version": "v1.3.4",
   "date": "13.12.2026",
   "highlights": [
-    "Ребрендинг в AILI Studio: новый 3D-логотип с оптической дисперсией, тёмный пространственный интерфейс Dark Spatial UI (#050508 + Amethyst/Lavender + Aurora Glass)",
-    "7 новых дизайн-скиллов (editorial-visual-architect, dark-spatial-ui, architectural-brutalism, saas-minimalist-design, surrealist-arthouse, tactile-retro-collage, warm-editorial-storytelling) и тема dark_spatial",
-    "Публикация в Threads (publish_threads_post), проверенная вставка подписи в Instagram и редактирование подписи (edit_instagram_caption), HTML-превью каруселей в чате"
+    "Автоматическое обновление ярлыков и иконок приложения (Windows .lnk на Рабочем столе и в Пуск → «AILI Studio», macOS .app и Dock) при установке и обновлении",
+    "Ребрендинг в AILI Studio + Dark Spatial UI (#050508 + Amethyst/Lavender + Aurora Glassmorphism) и 3D-логотип оптической дисперсии",
+    "7 новых дизайн-скиллов, тема dark_spatial, HTML-превью каруселей в чате, публикация в Threads и edit_instagram_caption"
   ]
 }

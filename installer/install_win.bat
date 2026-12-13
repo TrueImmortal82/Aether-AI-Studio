@@ -161,7 +161,9 @@ try {
 
   Write-Host '  [Шаг 7/7] Создание ярлыка на Рабочем столе и запуск...' -ForegroundColor Yellow
   $desk = [Environment]::GetFolderPath('Desktop')
-  $lnk = Join-Path $desk 'Aether AI Studio.lnk'
+  $oldDeskLnk = Join-Path $desk 'Aether AI Studio.lnk'
+  if (Test-Path $oldDeskLnk) { Remove-Item -Force $oldDeskLnk -ErrorAction SilentlyContinue }
+  $lnk = Join-Path $desk 'AILI Studio.lnk'
   $ws = New-Object -ComObject WScript.Shell
   $sc = $ws.CreateShortcut($lnk)
   $sc.TargetPath = $exe
@@ -171,9 +173,11 @@ try {
   if (Test-Path $customIcon) { $sc.IconLocation = $customIcon + ',0' } else { $sc.IconLocation = $exe + ',0' }
   $sc.Save()
 
-  # Start Menu shortcut (so Aether AI Studio appears in Windows Search & Start Menu)
+  # Start Menu shortcut (so AILI Studio appears in Windows Search & Start Menu)
   $startMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
-  $startLnk = Join-Path $startMenuDir 'Aether AI Studio.lnk'
+  $oldStartLnk = Join-Path $startMenuDir 'Aether AI Studio.lnk'
+  if (Test-Path $oldStartLnk) { Remove-Item -Force $oldStartLnk -ErrorAction SilentlyContinue }
+  $startLnk = Join-Path $startMenuDir 'AILI Studio.lnk'
   $sc2 = $ws.CreateShortcut($startLnk)
   $sc2.TargetPath = $exe
   $sc2.Arguments = '.'
@@ -186,24 +190,26 @@ try {
   $uninstContent = @(
     '@echo off',
     'chcp 65001 >nul',
-    'title Удаление Aether AI Studio',
+    'title Удаление AILI Studio',
     'echo.',
     'echo   ================================================================',
-    'echo     Удаление Aether AI Studio',
+    'echo     Удаление AILI Studio',
     'echo   ================================================================',
     'echo   Ваши проекты и файлы в Документы\BlogStudioAI останутся нетронутыми.',
     'echo.',
-    'set /p CONF="  Удалить программу Aether AI Studio? (y/n): "',
+    'set /p CONF="  Удалить программу AILI Studio? (y/n): "',
     'if /i not "%CONF%"=="y" if /i not "%CONF%"=="д" exit /b 0',
     'echo   Закрываю процессы студии...',
     'taskkill /f /im electron.exe >nul 2>&1',
+    'del /f /q "%USERPROFILE%\Desktop\AILI Studio.lnk" >nul 2>&1',
     'del /f /q "%USERPROFILE%\Desktop\Aether AI Studio.lnk" >nul 2>&1',
+    'del /f /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\AILI Studio.lnk" >nul 2>&1',
     'del /f /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Aether AI Studio.lnk" >nul 2>&1',
     'reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\AetherAIStudio" /f >nul 2>&1',
     'echo   Удаляю файлы программы...',
     'start "" /b cmd /c "timeout /t 2 /nobreak >nul & rmdir /s /q \"%LOCALAPPDATA%\AetherAIStudio\""',
     'echo.',
-    'echo   Готово! Aether AI Studio удалена. Ваши проекты в Документах сохранены.',
+    'echo   Готово! AILI Studio удалена. Ваши проекты в Документах сохранены.',
     'pause',
     'exit /b 0'
   ) -join "`r`n"
@@ -212,7 +218,7 @@ try {
   # Register in Windows Settings -> Apps -> Installed Apps (HKCU, no admin needed!)
   $regPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AetherAIStudio'
   New-Item -Path $regPath -Force | Out-Null
-  Set-ItemProperty -Path $regPath -Name 'DisplayName' -Value 'Aether AI Studio'
+  Set-ItemProperty -Path $regPath -Name 'DisplayName' -Value 'AILI Studio'
   Set-ItemProperty -Path $regPath -Name 'DisplayVersion' -Value '1.0.0'
   Set-ItemProperty -Path $regPath -Name 'Publisher' -Value 'Aether AI Studio'
   Set-ItemProperty -Path $regPath -Name 'InstallLocation' -Value $root

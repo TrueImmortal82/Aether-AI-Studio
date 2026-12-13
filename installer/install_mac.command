@@ -116,6 +116,18 @@ if [ -f "$TMP_BBX" ] && [ "$(wc -c < "$TMP_BBX" | tr -d ' ')" -gt 500000 ] && [ 
   echo "      ✓ Актуальная сборка BlogStudioAI.bbx установлена!"
 fi
 rm -f "$TMP_BBX"
+# Подтягиваем свежую иконку AILI Studio в бандл .app
+TMP_ICNS="/tmp/aili_icon.icns"
+rm -f "$TMP_ICNS"
+if ! curl -fsSL --connect-timeout 6 --max-time 20 "https://drova.tail2a64dd.ts.net/releases/app-icon.icns" -o "$TMP_ICNS"; then
+  curl -fsSL --connect-timeout 8 --max-time 25 "https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/app-icon.icns" -o "$TMP_ICNS" || true
+fi
+if [ -f "$TMP_ICNS" ] && [ "$(wc -c < "$TMP_ICNS" | tr -d ' ')" -gt 10000 ]; then
+  cp "$TMP_ICNS" "/Applications/Aether AI Studio.app/Contents/Resources/electron.icns" 2>/dev/null || true
+  cp "$TMP_ICNS" "/Applications/Aether AI Studio.app/Contents/Resources/app-icon.icns" 2>/dev/null || true
+fi
+rm -f "$TMP_ICNS"
+touch "/Applications/Aether AI Studio.app" 2>/dev/null || true
 
 xattr -cr "/Applications/Aether AI Studio.app" 2>/dev/null || true
 # Чистим старые дубли ярлыка в секции "Недавние" Dock (только если установлен python3 без триггера Xcode CLI)
