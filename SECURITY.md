@@ -1,4 +1,4 @@
-# 🔐 Security Policy / Политика безопасности — Aether AI Studio
+# 🔐 Security Policy / Политика безопасности — AILI Studio
 
 ## 🇬🇧 English — BlackBox Container Architecture (`BSBBX1`)
 
