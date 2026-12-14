@@ -1,9 +1,9 @@
 {
-  "version": "v1.3.4",
-  "date": "13.12.2026",
+  "version": "v1.3.5",
+  "date": "14.12.2026",
   "highlights": [
-    "Автоматическое обновление ярлыков и иконок приложения (Windows .lnk на Рабочем столе и в Пуск → «AILI Studio», macOS .app и Dock) при установке и обновлении",
-    "Ребрендинг в AILI Studio + Dark Spatial UI (#050508 + Amethyst/Lavender + Aurora Glassmorphism) и 3D-логотип оптической дисперсии",
-    "7 новых дизайн-скиллов, тема dark_spatial, HTML-превью каруселей в чате, публикация в Threads и edit_instagram_caption"
+    "HyperFrames-движок render_motion_clip: рендер анимированных HTML5/CSS/JS сцен прямо в 30fps MP4 для Reels",
+    "Поиск бесплатных звуков CC0 без авторских прав через Openverse + офлайн Auto-SFX (whoosh, pop, impact) в Монтаже",
+    "Ревью-плеер Frame-Note Review (клик по кадру ставит заметку с таймкодом и отправляет все правки ИИ одной кнопкой) + 6-этапный трекер ролика (Идея → Постинг)"
   ]
 }
