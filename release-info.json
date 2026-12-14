@@ -2,8 +2,13 @@
   "version": "v1.3.5",
   "date": "14.12.2026",
   "highlights": [
-    "HyperFrames-движок render_motion_clip: рендер анимированных HTML5/CSS/JS сцен прямо в 30fps MP4 для Reels",
-    "Поиск бесплатных звуков CC0 без авторских прав через Openverse + офлайн Auto-SFX (whoosh, pop, impact) в Монтаже",
-    "Ревью-плеер Frame-Note Review (клик по кадру ставит заметку с таймкодом и отправляет все правки ИИ одной кнопкой) + 6-этапный трекер ролика (Идея → Постинг)"
+    "Ребрендинг в AILI Studio + новый 3D-логотип оптической дисперсии и автообновление ярлыков/иконок (Windows .lnk и macOS .app / Dock)",
+    "Тёмный пространственный интерфейс Dark Spatial UI & Aurora Glassmorphism (#050508, сетка, стеклянные карточки, аметист-лавандовые акценты)",
+    "7 новых дизайн-скиллов (editorial-visual-architect, dark-spatial-ui, architectural-brutalism, saas-minimalist-design, surrealist-arthouse, tactile-retro-collage, warm-editorial-storytelling) и тема dark_spatial",
+    "HTML-превью каруселей в чате и детерминированный контроль дизайна под нишу поста",
+    "Публикация в Threads (publish_threads_post), проверенная вставка подписи в Instagram и редактирование подписи (edit_instagram_caption)",
+    "HyperFrames-движок render_motion_clip: рендер анимированных HTML5/CSS/JS сцен прямо в 30fps MP4",
+    "Поиск бесплатных звуков CC0 через Openverse + офлайн Auto-SFX (whoosh, pop, impact) в Монтаже и исправление рендера crop/loudnorm",
+    "Ревью-плеер Frame-Note Review (заметки по клику на кадр с отправкой ИИ в 1 клик) и 6-этапный трекер ролика (Идея → Постинг)"
   ]
 }
