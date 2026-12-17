@@ -1,9 +1,8 @@
 {
     "date":  "2026-12-17",
-    "title":  "AILI Studio v1.4.5 — Исправление входа в Instagram и Facebook OAuth",
-    "version":  "v1.4.5",
+    "title":  "AILI Studio v1.4.6 — Надёжное копирование сообщений через системный буфер",
+    "version":  "v1.4.6",
     "highlights":  [
-                       "Чистый Chrome User-Agent и Sec-CH-UA для встроенного браузера: убраны метки Electron/AutomationControlled, из-за которых Instagram мог блокировать авторизацию",
-                       "Поддержка OAuth-окон для входа в Instagram через Facebook / Meta Accounts Center / Google / Apple в общей сессии браузера"
+                       "Исправлена кнопка «Копировать» под сообщениями в чате: теперь копирование идёт напрямую через системный буфер Electron (clipboard:writeText), а не через заблокированный на file:// navigator.clipboard"
                    ]
 }
