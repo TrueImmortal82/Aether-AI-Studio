@@ -5,7 +5,7 @@
 **Your personal Dark Spatial AI producer for Instagram, Threads, Telegram, Magazine Carousels (Дизайн), Motion & Reels Studio (Монтаж), HyperFrames, Openverse CC0 & Visual Brandbooks**
 
 [![Language](https://img.shields.io/badge/Language-EN%20%7C%20RU-7c5cff?style=for-the-badge)](README.ru.md)
-[![Release](https://img.shields.io/badge/Release-v1.3.5-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.4.1-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-111827?style=for-the-badge)](#quick-installation-1-click)
 [![Security](https://img.shields.io/badge/BlackBox-Ed25519%20%2B%20AES--256--GCM-10b981?style=for-the-badge)](SECURITY.md)
 
@@ -38,7 +38,9 @@
 | **⚡ 6 Quick-Action Commands** | Collapsible toolbar above composer: `1 → 4 Platforms`, `Hooks & Trends`, `Carousel 3:4`, `Reels Edit`, `Brandbook`, and `Audit` with hover tooltips. |
 | **📖 Visual Brandbook (PDF) & Archetype Profiler** | Based on *Visual Workbook*: diagnoses **primary & secondary archetypes (%)** during chat or via 5 quick questions, builds a 4-level Values Pyramid, audience avatar, Itten HEX palette (click-to-copy), font pairing, and opens a print-ready `brandbook.html` → **PDF**. |
 | **🎨 Дизайн (Magazine Carousels)** | **6 editorial themes** (`Vogue Editorial`, `Noir`, `Warm Paper`, `Swiss Grid`, `Glass`, `Botanical`), **13 offline Cyrillic/Latin fonts**, custom `brand/fonts/`, face-safe photo framing, `3×N` feed grid preview, and 1:1 PNG export. |
-| **🎬 Монтаж (Reels + HyperFrames + Auto-SFX)** | 8 formats (`9:16`–`21:9`), **HyperFrames** HTML-to-MP4 animated clips (`render_motion_clip`), **Openverse CC0** royalty-free audio search, **Auto-SFX** (`whoosh`, `pop`, `impact` via FFmpeg), **Frame-Note Review** on timeline, **6-stage pipeline tracker**, GigaAM/Whisper subtitles, and **CapCut / Concat 4K MCP** export. |
+| **🎬 Монтаж (Reels + Smart-Cut + Viral Predictor)** | 8 formats (`9:16`–`21:9`), **«✂ Remove repeats»** semantic cut (removes bad takes/stumbles + remaps subs), **Viral Predictor (`🔥`)** pre-publish virality score, **HyperFrames** HTML→MP4, **Openverse CC0** audio, **Auto-SFX**, **Frame-Note Review**, **6-stage tracker**, and **CapCut / Concat 4K**. |
+| **📄 Documents & Smart Sidebar (ChatGPT/Claude style)** | Read, create & edit **PDF (incl. scanned PDF pages), DOCX, XLSX, PPTX, MD, CSV** inline; accordion **Project folders** with nested chats, **Free chats** outside projects, **Drag & Drop** chat moving, AI `move_chat_to_project`, and 2-layer memory. |
+| **🎨 Dark Spatial UI, Demo Tour & Quota Pill** | Clean `#050508` canvas, compact model + remaining quota (`%`) pill with 80% warning, auto-migration on OpenCode `HTTP 410`, instant hover tooltips, **7-step first-start Demo Walkthrough (`?`)**, and 1-click updates. |
 | **🔥 Viral Ootto Skills & Trend Scanner** | `ig-virality`, `ig-hook-miner` (`mine_hooks` + `3×` median outlier detection), `ig-story-sequencer`, `ig-dm-sales`, `ig-comment-miner`, plus live `scan_trends` for IG Reels / Threads / YouTube Shorts. |
 | **🛡 Brutally Honest Instagram `/audit`** | Forces live `open_instagram_profile`, gives a zero-flattery 10-point scorecard (packaging, positioning, content, funnel), 2 rewritten Bio options, and TOP-3 weekly fixes. |
 | **🧠 Local Vector DB + Knowledge Graph (RAG)** | Zero-dependency local hybrid Vector DB (`brand/vector_memory.json`) with RU/EN stemming, BM25 + Cosine RRF, and **1-hop entity/semantic graph traversal** across brand files and the last 25 chats. |
@@ -70,5 +72,5 @@ Download and double-click **[install_win.bat](https://github.com/TrueImmortal82/
 - **Local-First privacy:** all projects, Vector DB, chats, Instagram cookies, and media stay strictly on your machine (`Documents/BlogStudioAI/projects`).
 
 <div align="center">
-  <sub>Built by <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Protected by BSBBX1 (Ed25519 + AES-256-GCM) · 32/32 E2E Tests Passing</sub>
+  <sub>Built by <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Protected by BSBBX1 (Ed25519 + AES-256-GCM) · 35/35 E2E Tests Passing</sub>
 </div>

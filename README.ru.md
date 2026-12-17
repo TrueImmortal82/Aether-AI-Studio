@@ -5,7 +5,7 @@
 **Персональная ИИ-студия продюсера в стиле Dark Spatial UI: Instagram, Threads, Telegram, журнальные карусели («Дизайн»), Reels/HyperFrames («Монтаж»), Openverse CC0 и брендбуки**
 
 [![Язык](https://img.shields.io/badge/Язык-RU%20%7C%20EN-7c5cff?style=for-the-badge)](README.md)
-[![Релиз](https://img.shields.io/badge/Релиз-v1.3.5-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
+[![Релиз](https://img.shields.io/badge/Релиз-v1.4.1-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
 [![Платформы](https://img.shields.io/badge/Платформы-macOS%20%7C%20Windows-111827?style=for-the-badge)](#быстрая-установка-в-1-клик)
 [![Защита](https://img.shields.io/badge/BlackBox-Ed25519%20%2B%20AES--256--GCM-10b981?style=for-the-badge)](SECURITY.md)
 
@@ -38,7 +38,9 @@
 | **⚡ 6 быстрых кнопок над полем ввода** | Сворачиваемая тонкая панель команд: `1 → 4 площадки`, `Хуки и тренды`, `Карусель 3:4`, `Монтаж Reels`, `Брендбук` и `Аудит` — со всплывающими подсказками и запуском в 1 клик. |
 | **📖 Визуальный Брендбук (PDF) и Архетип** | По методике *Visual Workbook*: в процессе общения или за 5 коротких вопросов студия вычисляет **основной и вспомогательный архетип в `%`**, пирамиду ценностей (4 уровня), аватар ЦА, палитру по кругу Иттена (копирование HEX по клику), шрифтовую пару и открывает готовый журнальный `brandbook.html` с сохранением в **PDF**. |
 | **🎨 Дизайн (Журнальные карусели)** | **6 журнальных тем** (`Vogue Editorial`, `Noir`, `Warm Paper`, `Swiss Grid`, `Glass`, `Botanical`), **13 офлайн-шрифтов с кириллицей** (`Cormorant Garamond`, `Playfair Display`, `Onest`, `Manrope`, `Prata`, `Unbounded` и др.), бережная обрезка лиц, сетка ленты `3×N` и 1:1 экспорт PNG. |
-| **🎬 Монтаж (Reels + HyperFrames + Auto-SFX)** | 8 форматов (`9:16`–`21:9`), **HyperFrames** (`render_motion_clip` HTML→MP4), поиск CC0-треков **Openverse**, **Auto-SFX** (`whoosh`/`pop`/`impact`), **Frame-Note Review** на таймлайне, **6-этапный трекер**, субтитры **GigaAM/Whisper**, нейроозвучка и экспорт в **CapCut / Concat 4K (MCP)**. |
+| **🎬 Монтаж (Reels + Без повторов + Viral Predictor)** | 8 форматов (`9:16`–`21:9`), **«✂ Без повторов»** (удаление оговорок и дублей по смыслу + синхронизация субтитров), **«🔥 Прогноз» (Viral Predictor)** до публикации, **HyperFrames** HTML→MP4, **Openverse CC0**, **Auto-SFX**, **Frame-Note Review**, **6-этапный трекер** и **CapCut / Concat 4K**. |
+| **📄 Документы и сайдбар в стиле ChatGPT / Claude** | Чтение, создание и правка **PDF (включая скан-PDF), DOCX, XLSX, PPTX, MD, CSV** прямо в чате; раскрывающиеся **папки проектов** с чатами внутри, **свободные чаты** внизу, **Drag & Drop** перенос, инструмент ИИ `move_chat_to_project` и 2-уровневая память. |
+| **🎨 Dark Spatial UI, Демо-тур и Остаток лимита** | Чистый фон `#050508` без сетки, компактная пилюля «модель + остаток лимита (%)» с предупреждением при 80%, мгновенные подсказки при наведении, **7-шаговый Демо-обзор при первом запуске (`?`)** и обновление в 1 клик. |
 | **🔥 Виральные скиллы Ootto и сканер трендов** | `ig-virality`, `ig-hook-miner` (`mine_hooks` с формулой `3×` медианы), `ig-story-sequencer`, `ig-dm-sales`, `ig-comment-miner` + живой сканер `scan_trends` по Instagram Reels, Threads и YouTube Shorts. |
 | **🛡 Честный экспертный `/audit` Instagram** | Принудительно открывает реальный профиль, оценивает без лести по 10-балльной шкале (упаковка, позиционирование, контент, воронка), переписывает 2 варианта шапки Bio и даёт ТОП-3 правки на неделю. |
 | **🧠 Векторная БД + Граф связей (RAG)** | Локальная гибридная векторная база (`brand/vector_memory.json`, 0 внешних серверов) + 1-hop граф связей по `@никам`, `#тегам`, архетипам и фактам. Индексирует все слои бренда и последние 25 чатов, убирает лишний DOM при скрытом браузере и исключает деградацию памяти в длинных диалогах. |
@@ -82,5 +84,5 @@ curl -fsSL https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/do
 - **Приватность (Local-First):** проекты, векторная БД, чаты, куки Instagram и медиа хранятся **только локально** (`Документы/BlogStudioAI/projects`). Сервер лицензий проверяет только ключ доступа (до 2 устройств).
 
 <div align="center">
-  <sub>Разработано <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Защищено BSBBX1 (Ed25519 + AES-256-GCM) · 32/32 E2E автотестов</sub>
+  <sub>Разработано <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Защищено BSBBX1 (Ed25519 + AES-256-GCM) · 35/35 E2E автотестов</sub>
 </div>
