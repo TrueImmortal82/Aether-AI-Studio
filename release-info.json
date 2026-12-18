@@ -1,9 +1,9 @@
 {
-  "version": "v1.5.7",
-  "date": "2026-12-17",
-  "title": "AILI Studio v1.5.7 — В 20 раз меньше места на диске при рендере Reels (JPEG 94% вместо PNG)",
+  "version": "v1.6.0",
+  "date": "2026-12-18",
+  "title": "AILI Studio v1.6.0 — Интеграция Scarlet (MIT): Punch-in зум, авто-дакинг музыки, Cut Review До/После и MCP-мост",
   "highlights": [
-    "Промежуточные кадры в render_motion_clip теперь сохраняются в JPEG 94% вместо тяжёлых PNG — 16-секундный Reels 30fps занимает ~45 МБ во временной папке вместо ~1 ГБ (устраняет ENOSPC при малом месте на C:)",
-    "Рендер анимированных Reels ускорен в ~3 раза при сохранении 100% визуального качества H.264"
+    "В Reels Studio добавлены методики монтажа из open-source редактора Scarlet (MIT): динамический Punch-in зум 1.00×↔1.10× на говорящей голове, авто-дакинг музыки под речь (-16 dB через sidechaincompress) и сравнение До/После (клавиша \\) с отменой среза после «✂ Без повторов»",
+    "Добавлен русский навык reels-scarlet-pro (dialogue-pass, punch-in, music-under-speech, editorial motion-graphics) и 1-клик интеграция с внешним редактором Scarlet (кнопка «В Scarlet» в Reels Studio + AI-инструмент scarlet_mcp)"
   ]
 }
