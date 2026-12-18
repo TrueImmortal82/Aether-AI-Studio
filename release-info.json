@@ -1,9 +1,9 @@
 {
-  "version": "v1.6.0",
+  "version": "v1.6.1",
   "date": "2026-12-18",
-  "title": "AILI Studio v1.6.0 — Интеграция Scarlet (MIT): Punch-in зум, авто-дакинг музыки, Cut Review До/После и MCP-мост",
+  "title": "AILI Studio v1.6.1 — Design Taste (MIT): анти-шаблонный вкус и 5 новых журнальных жанров",
   "highlights": [
-    "В Reels Studio добавлены методики монтажа из open-source редактора Scarlet (MIT): динамический Punch-in зум 1.00×↔1.10× на говорящей голове, авто-дакинг музыки под речь (-16 dB через sidechaincompress) и сравнение До/После (клавиша \\) с отменой среза после «✂ Без повторов»",
-    "Добавлен русский навык reels-scarlet-pro (dialogue-pass, punch-in, music-under-speech, editorial motion-graphics) и 1-клик интеграция с внешним редактором Scarlet (кнопка «В Scarlet» в Reels Studio + AI-инструмент scarlet_mcp)"
+    "Добавлен русский навык арт-дирекшена design-taste-ru (адаптировано из MIT-коллекции madebymustafa/design-taste): обязательный Design Read до генерации, запрет AI-клише (#7c5cff, эмодзи-иконки, системный Arial), правило 60-30-10 и pre-flight проверка",
+    "Добавлены 5 новых трендовых тем для каруселей и Reels (100% паритет main.js и Carousel Studio): Quiet Luxury, Swiss Print (editorial_minimal), Wabi-Sabi (japanese_minimal), Retro Print и Cinematic Motion"
   ]
 }
