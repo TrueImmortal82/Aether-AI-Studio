@@ -74,9 +74,21 @@ MNT_DIR="/tmp/aether_ai_studio_mnt"
 
 echo "[3/5] Скачиваю установочный образ AILI Studio (${DMG_ARCH})..."
 rm -f "$TMP_DMG"
-if ! curl -fL --progress-bar --connect-timeout 10 --max-time 180 "$MIRROR_DMG" -o "$TMP_DMG"; then
-  echo "      Зеркало недоступно — скачиваю с GitHub..."
-  curl -fL --progress-bar --connect-timeout 15 "$GITHUB_DMG" -o "$TMP_DMG"
+download_dmg() {
+  local url="$1"
+  curl -fL --progress-bar --connect-timeout 15 --speed-time 30 --speed-limit 10240 --retry 3 --retry-delay 2 -C - "$url" -o "$TMP_DMG"
+}
+is_valid_dmg() {
+  [ -f "$TMP_DMG" ] && [ "$(wc -c < "$TMP_DMG" | tr -d ' ')" -gt 50000000 ] && hdiutil imageinfo "$TMP_DMG" >/dev/null 2>&1
+}
+if ! download_dmg "$MIRROR_DMG" || ! is_valid_dmg; then
+  echo "      Зеркало не ответило или образ неполный — скачиваю с GitHub..."
+  rm -f "$TMP_DMG"
+  if ! download_dmg "$GITHUB_DMG" || ! is_valid_dmg; then
+    echo "      ❌ Не удалось скачать целый установочный образ. Проверьте интернет и запустите установщик ещё раз."
+    rm -f "$TMP_DMG"
+    exit 1
+  fi
 fi
 
 echo "[4/5] Устанавливаю AILI Studio.app в /Applications и свежий контейнер..."
