@@ -2,8 +2,8 @@
 set -e
 
 # ==============================================================
-#  ✦ AILI Studio — Нативный установщик macOS (.dmg) + FreeLLMAPI
-#  Работает на Apple Silicon (M1–M4) и Intel Mac без Homebrew и sudo
+#  ✦ AILI Studio — Нативный установщик macOS (.tar.gz) + FreeLLMAPI
+#  Работает на Apple Silicon (M1–M4) и Intel Mac без Homebrew, sudo и hdiutil
 # ==============================================================
 clear 2>/dev/null || true
 echo ""
@@ -22,22 +22,22 @@ OLD_APP="/Applications/Aether AI Studio.app"
 
 ARCH="$(uname -m)"
 if [ "$ARCH" = "arm64" ]; then
-  DMG_ARCH="arm64"
+  PKG_ARCH="arm64"
   NODE_ARCH="darwin-arm64"
   echo "[1/5] Обнаружен Apple Silicon (M1/M2/M3/M4) -> arm64"
 else
-  DMG_ARCH="x64"
+  PKG_ARCH="x64"
   NODE_ARCH="darwin-x64"
   echo "[1/5] Обнаружен Intel Mac -> x64"
 fi
 
-# Шаг 2/5 — Портативный Node.js v22 + FreeLLMAPI (установка или обновление каталога моделей)
+# Шаг 2/5 — Портативный Node.js v22 + FreeLLMAPI
 echo "[2/5] Проверка и установка FreeLLMAPI (бесплатные ИИ-модели)..."
 mkdir -p "$RUNTIME_DIR"
 if [ ! -x "$NODE_DIR/bin/node" ]; then
   echo "      Скачиваю портативный Node.js ${NODE_VER}..."
   TMP_NODE="/tmp/aether_node_${NODE_ARCH}.tar.gz"
-  curl -fL --progress-bar "https://nodejs.org/dist/${NODE_VER}/node-${NODE_VER}-${NODE_ARCH}.tar.gz" -o "$TMP_NODE"
+  curl -fL --progress-bar --retry 3 "https://nodejs.org/dist/${NODE_VER}/node-${NODE_VER}-${NODE_ARCH}.tar.gz" -o "$TMP_NODE"
   rm -rf "$NODE_DIR" && mkdir -p "$NODE_DIR"
   tar -xzf "$TMP_NODE" -C "$NODE_DIR" --strip-components=1
   rm -f "$TMP_NODE"
@@ -47,7 +47,7 @@ export PATH="$NODE_DIR/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 if [ ! -f "$FLM_DIR/server/dist/index.js" ]; then
   echo "      Устанавливаю FreeLLMAPI..."
   TMP_FLM="/tmp/freellmapi_main.tar.gz"
-  curl -fL --progress-bar "https://github.com/tashfeenahmed/freellmapi/archive/refs/heads/main.tar.gz" -o "$TMP_FLM"
+  curl -fL --progress-bar --retry 3 "https://github.com/tashfeenahmed/freellmapi/archive/refs/heads/main.tar.gz" -o "$TMP_FLM"
   rm -rf "$FLM_DIR" && mkdir -p "$FLM_DIR"
   tar -xzf "$TMP_FLM" -C "$FLM_DIR" --strip-components=1
   rm -f "$TMP_FLM"
@@ -66,27 +66,26 @@ if [ -f "$FLM_DIR/server/dist/index.js" ]; then
   echo "      ✓ FreeLLMAPI запущен на http://127.0.0.1:3001"
 fi
 
-# Шаг 3/5 — Скачивание нативного .dmg
-GITHUB_DMG="https://github.com/TrueImmortal82/Aether-AI-Studio/releases/download/v1.0.0/Aether_AI_Studio_mac_${DMG_ARCH}.dmg"
-MIRROR_DMG="https://drova.tail2a64dd.ts.net/releases/Aether_AI_Studio_mac_${DMG_ARCH}.dmg"
-TMP_DMG="/tmp/aether_ai_studio_${DMG_ARCH}.dmg"
-MNT_DIR="/tmp/aether_ai_studio_mnt"
+# Шаг 3/5 — Скачивание нативного архива AILI Studio (.tar.gz — без проблем hdiutil!)
+MIRROR_TGZ="https://drova.tail2a64dd.ts.net/releases/AILI_Studio_mac_${PKG_ARCH}.tar.gz"
+GITHUB_TGZ="https://github.com/TrueImmortal82/Aether-AI-Studio/releases/download/v1.0.0/AILI_Studio_mac_${PKG_ARCH}.tar.gz"
+TMP_TGZ="/tmp/aili_studio_mac_${PKG_ARCH}.tar.gz"
 
-echo "[3/5] Скачиваю установочный образ AILI Studio (${DMG_ARCH})..."
-rm -f "$TMP_DMG"
-download_dmg() {
+echo "[3/5] Скачиваю AILI Studio (${PKG_ARCH})..."
+rm -f "$TMP_TGZ"
+download_tgz() {
   local url="$1"
-  curl -fL --progress-bar --connect-timeout 15 --speed-time 30 --speed-limit 10240 --retry 3 --retry-delay 2 -C - "$url" -o "$TMP_DMG"
+  curl -fL --progress-bar --connect-timeout 15 --speed-time 30 --speed-limit 10240 --retry 3 --retry-delay 2 -C - "$url" -o "$TMP_TGZ"
 }
-is_valid_dmg() {
-  [ -f "$TMP_DMG" ] && [ "$(wc -c < "$TMP_DMG" | tr -d ' ')" -gt 50000000 ] && hdiutil imageinfo "$TMP_DMG" >/dev/null 2>&1
+is_valid_tgz() {
+  [ -f "$TMP_TGZ" ] && [ "$(wc -c < "$TMP_TGZ" | tr -d ' ')" -gt 50000000 ] && gzip -t "$TMP_TGZ" >/dev/null 2>&1
 }
-if ! download_dmg "$MIRROR_DMG" || ! is_valid_dmg; then
-  echo "      Зеркало не ответило или образ неполный — скачиваю с GitHub..."
-  rm -f "$TMP_DMG"
-  if ! download_dmg "$GITHUB_DMG" || ! is_valid_dmg; then
-    echo "      ❌ Не удалось скачать целый установочный образ. Проверьте интернет и запустите установщик ещё раз."
-    rm -f "$TMP_DMG"
+if ! download_tgz "$MIRROR_TGZ" || ! is_valid_tgz; then
+  echo "      Зеркало недоступно или архив неполный — скачиваю с GitHub..."
+  rm -f "$TMP_TGZ"
+  if ! download_tgz "$GITHUB_TGZ" || ! is_valid_tgz; then
+    echo "      ❌ Не удалось скачать архив AILI Studio. Проверьте интернет и запустите установщик ещё раз."
+    rm -f "$TMP_TGZ"
     exit 1
   fi
 fi
@@ -96,9 +95,6 @@ echo "[4/5] Устанавливаю AILI Studio.app в /Applications и све�
 (killall "Aether AI Studio" 2>/dev/null || true)
 (killall "Electron" 2>/dev/null || true)
 sleep 1
-hdiutil detach "$MNT_DIR" 2>/dev/null || true
-rm -rf "$MNT_DIR"
-hdiutil attach "$TMP_DMG" -nobrowse -mountpoint "$MNT_DIR" >/dev/null
 
 # Сохраняем лицензию при переезде со старой установки в обе папки Application Support
 mkdir -p "$HOME/Library/Application Support/AILI Studio"
@@ -118,25 +114,16 @@ done
 rm -f "$HOME/Library/Application Support/AILI Studio/BlogStudioAI.bbx"
 rm -f "$HOME/Library/Application Support/Aether AI Studio/BlogStudioAI.bbx"
 
-# Копируем новый .app как /Applications/AILI Studio.app (и удаляем старый ярлык Aether AI Studio.app)
-SRC_APP="$MNT_DIR/AILI Studio.app"
-[ ! -d "$SRC_APP" ] && SRC_APP="$MNT_DIR/Aether AI Studio.app"
+# Распаковываем новый /Applications/AILI Studio.app и удаляем старый ярлык Aether AI Studio.app
 rm -rf "$APP_DST"
-ditto "$SRC_APP" "$APP_DST"
+tar -xzf "$TMP_TGZ" -C "/Applications"
+rm -f "$TMP_TGZ"
 rm -rf "$OLD_APP"
 
-# Безопасно обновляем ТОЛЬКО отображаемое имя (CFBundleDisplayName / CFBundleName), НЕ трогая CFBundleExecutable!
-PLIST="$APP_DST/Contents/Info.plist"
-if [ -f "$PLIST" ] && [ -x /usr/libexec/PlistBuddy ]; then
-  /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName AILI Studio" "$PLIST" 2>/dev/null || \
-    /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string AILI Studio" "$PLIST" 2>/dev/null || true
-  /usr/libexec/PlistBuddy -c "Set :CFBundleName AILI Studio" "$PLIST" 2>/dev/null || true
-fi
-
-# Сразу подтягиваем актуальный BlogStudioAI.bbx (без VPN и без зависаний на обновлении)
+# Подтягиваем самый свежий BlogStudioAI.bbx (если вышел новый релиз после сборки архива)
 TMP_BBX="/tmp/aether_latest.bbx"
 rm -f "$TMP_BBX"
-echo "      Загружаю свежую сборку BlogStudioAI.bbx..."
+echo "      Проверяю актуальную сборку BlogStudioAI.bbx..."
 if ! curl -fsSL --connect-timeout 10 --max-time 45 "https://drova.tail2a64dd.ts.net/releases/BlogStudioAI.bbx" -o "$TMP_BBX"; then
   curl -fsSL --connect-timeout 15 --max-time 60 "https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/BlogStudioAI.bbx" -o "$TMP_BBX" || true
 fi
@@ -148,20 +135,7 @@ if [ -f "$TMP_BBX" ] && [ "$(wc -c < "$TMP_BBX" | tr -d ' ')" -gt 500000 ] && [ 
 fi
 rm -f "$TMP_BBX"
 
-# Подтягиваем свежую иконку AILI Studio в бандл .app
-TMP_ICNS="/tmp/aili_icon.icns"
-rm -f "$TMP_ICNS"
-if ! curl -fsSL --connect-timeout 6 --max-time 20 "https://drova.tail2a64dd.ts.net/releases/app-icon.icns" -o "$TMP_ICNS"; then
-  curl -fsSL --connect-timeout 8 --max-time 25 "https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/download/app-icon.icns" -o "$TMP_ICNS" || true
-fi
-if [ -f "$TMP_ICNS" ] && [ "$(wc -c < "$TMP_ICNS" | tr -d ' ')" -gt 10000 ]; then
-  cp "$TMP_ICNS" "$APP_DST/Contents/Resources/electron.icns" 2>/dev/null || true
-  cp "$TMP_ICNS" "$APP_DST/Contents/Resources/app-icon.icns" 2>/dev/null || true
-fi
-rm -f "$TMP_ICNS"
-
-# КРИТИЧНО для Apple Silicon (M1-M4): снимаем карантин и переподписываем бандл ad-hoc,
-# чтобы macOS никогда не пометил приложение как повреждённое и не предложил переместить в Корзину!
+# Снимаем карантин и переподписываем бандл ad-hoc для Apple Silicon и Intel macOS
 xattr -cr "$APP_DST" 2>/dev/null || true
 if command -v codesign >/dev/null 2>&1; then
   codesign --force --deep --sign - "$APP_DST" >/dev/null 2>&1 || true
@@ -185,8 +159,6 @@ if os.path.exists(p):
         subprocess.run(["killall", "Dock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 PY
 fi
-hdiutil detach "$MNT_DIR" >/dev/null 2>&1 || true
-rm -rf "$MNT_DIR" "$TMP_DMG"
 
 echo "[5/5] Запускаю AILI Studio..."
 env -u FREEAPI_CONFIG_PATH open "$APP_DST"
