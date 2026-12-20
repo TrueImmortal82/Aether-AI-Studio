@@ -1,9 +1,9 @@
 {
-  "version": "v1.6.1",
-  "date": "2026-12-18",
-  "title": "AILI Studio v1.6.1 — Design Taste (MIT): анти-шаблонный вкус и 5 новых журнальных жанров",
+  "version": "v1.6.2",
+  "date": "2026-12-20",
+  "title": "AILI Studio v1.6.2 — «Планировщик дел» (вместо «Дашборд»)",
   "highlights": [
-    "Добавлен русский навык арт-дирекшена design-taste-ru (адаптировано из MIT-коллекции madebymustafa/design-taste): обязательный Design Read до генерации, запрет AI-клише (#7c5cff, эмодзи-иконки, системный Arial), правило 60-30-10 и pre-flight проверка",
-    "Добавлены 5 новых трендовых тем для каруселей и Reels (100% паритет main.js и Carousel Studio): Quiet Luxury, Swiss Print (editorial_minimal), Wabi-Sabi (japanese_minimal), Retro Print и Cinematic Motion"
+    "Раздел «Дашборд» (F2) переименован в «Планировщик дел» (EN: Task Planner) в сайдбаре, верхней панели, заголовке окна, меню приложения и командной палитре Ctrl+K",
+    "Обновлены подсказки в интерактивном демо-гиде (?) и в Уроке 10 встроенной обучалки (F1)"
   ]
 }
