@@ -1,11 +1,11 @@
 {
-  "version": "v1.7.8",
+  "version": "v1.7.9",
   "date": "2026-12-25",
   "highlights": [
-    "Добавлен режим «Chrome студии» — кнопка Chrome и кнопка Gemini запускают настоящий Google Chrome с отдельным профилем студии ровно сбоку от окна и подключают его к ИИ-агенту по CDP (инструмент chrome_studio)",
-    "Полная работа с Google, Gemini, YouTube Studio, Metricool, Instagram, Threads, VK, Дзен без ограничений встроенного WebView"
+    "Исправлена обрезка модального окна «Добавить соцсеть / сайт» (#add-social-modal вынесен из header с backdrop-filter в корень body)",
+    "Компактная адаптивная верхняя панель браузера (без наезда и обрезки кнопок Chrome / Gemini / соцсетей на узких окнах)"
   ],
-  "sha256": "6625ff511a772e05ede30f6e79f36a66825afdc9f8fd28227ab9772b1816b778",
+  "sha256": "14d856dd45a00a47d55f15cfaad8e81bbd71115c316daeff6cf2fee06a5c1c69",
   "zipSha256": "b8cd00250a0f1a1793892e0cf188a9dc212d8122a5f61abae11a162fc6b7801f",
-  "size": 7909013
+  "size": 7909162
 }
