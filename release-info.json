@@ -1,11 +1,11 @@
 {
-  "version": "v1.8.1",
+  "version": "v1.8.2",
   "date": "2026-12-25",
   "highlights": [
-    "Встроенный Chrome студии переведён на --headless=new (полностью без внешнего окна и без второй иконки в Доке — всё отображается только внутри правой панели AILI Studio)",
-    "Добавлен мгновенный первый кадр Page.captureScreenshot при подключении, чтобы индикатор загрузки сразу исчезал"
+    "Исправлено зависание встроенной панели Chrome поверх чата при скрытии браузера (applyBrowserHiddenUi + CSS body.browser-hidden #studio-chrome-pane)",
+    "Поддержка символов через Option/Alt на macOS-раскладках внутри встроенного Chrome"
   ],
-  "sha256": "b250608beee0162d62ae7d4cf5e7a85c99eb2c0d29259e3c8039720db4e29608",
+  "sha256": "c4f688f8be6d2e14db2128397cd98da9a3e5cfa730eb888424bf4c7647f92595",
   "zipSha256": "b8cd00250a0f1a1793892e0cf188a9dc212d8122a5f61abae11a162fc6b7801f",
-  "size": 7917119
+  "size": 7917141
 }
