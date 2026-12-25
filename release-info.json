@@ -1,11 +1,11 @@
 {
-  "version": "v1.7.6",
+  "version": "v1.7.7",
   "date": "2026-12-25",
   "highlights": [
-    "Исправлен вход в Google во встроенном браузере AILI Studio (для accounts.google.com и OAuth-окон автоматически подставляется Firefox User-Agent и очищаются Electron/Chromium Client Hints sec-ch-ua*)",
+    "Исправлен вход в Google на macOS во встроенном браузере AILI Studio (убрана утечка токена aili-studio/1.6.4 из User-Agent, исправлен sec-ch-ua с Google Chrome и наследование чистого UA в OAuth-окнах)",
     "Исправлен баг типов слайдов (type: text / final) в журнальном движке каруселей и обрезка обложек книг"
   ],
-  "sha256": "edeb2630baabeb1568739f7d95aa00ae6edc6e449ec776e1322f0ada81e937c9",
+  "sha256": "56daa97ded868eb50e6a687a36e664a2295add859ae12bac68a67d744773eca7",
   "zipSha256": "b8cd00250a0f1a1793892e0cf188a9dc212d8122a5f61abae11a162fc6b7801f",
-  "size": 7905332
+  "size": 7905097
 }
