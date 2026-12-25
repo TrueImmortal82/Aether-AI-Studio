@@ -1,11 +1,11 @@
 {
-  "version": "v1.8.2",
+  "version": "v1.8.3",
   "date": "2026-12-25",
   "highlights": [
-    "Исправлено зависание встроенной панели Chrome поверх чата при скрытии браузера (applyBrowserHiddenUi + CSS body.browser-hidden #studio-chrome-pane)",
-    "Поддержка символов через Option/Alt на macOS-раскладках внутри встроенного Chrome"
+    "Исправлено смещение кликов и белая полоса справа во встроенном Chrome (Browser.setWindowBounds вместо Emulation.setDeviceMetricsOverride — точное попадание мыши 1:1 по пикселям)",
+    "Полноценная отправка Enter (rawKeyDown + char) для форм входа Google и любых веб-форм"
   ],
-  "sha256": "c4f688f8be6d2e14db2128397cd98da9a3e5cfa730eb888424bf4c7647f92595",
+  "sha256": "737f08e2d8315cd5143a7c29bf0b780b97d0d595a2e18251f35603825b420f48",
   "zipSha256": "b8cd00250a0f1a1793892e0cf188a9dc212d8122a5f61abae11a162fc6b7801f",
-  "size": 7917141
+  "size": 7917810
 }
