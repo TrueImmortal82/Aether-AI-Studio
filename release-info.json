@@ -1,11 +1,11 @@
 {
-  "version": "v1.7.7",
+  "version": "v1.7.8",
   "date": "2026-12-25",
   "highlights": [
-    "Исправлен вход в Google на macOS во встроенном браузере AILI Studio (убрана утечка токена aili-studio/1.6.4 из User-Agent, исправлен sec-ch-ua с Google Chrome и наследование чистого UA в OAuth-окнах)",
-    "Исправлен баг типов слайдов (type: text / final) в журнальном движке каруселей и обрезка обложек книг"
+    "Добавлен режим «Chrome студии» — кнопка Chrome и кнопка Gemini запускают настоящий Google Chrome с отдельным профилем студии ровно сбоку от окна и подключают его к ИИ-агенту по CDP (инструмент chrome_studio)",
+    "Полная работа с Google, Gemini, YouTube Studio, Metricool, Instagram, Threads, VK, Дзен без ограничений встроенного WebView"
   ],
-  "sha256": "56daa97ded868eb50e6a687a36e664a2295add859ae12bac68a67d744773eca7",
+  "sha256": "6625ff511a772e05ede30f6e79f36a66825afdc9f8fd28227ab9772b1816b778",
   "zipSha256": "b8cd00250a0f1a1793892e0cf188a9dc212d8122a5f61abae11a162fc6b7801f",
-  "size": 7905097
+  "size": 7909013
 }
