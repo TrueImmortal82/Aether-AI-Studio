@@ -1,11 +1,11 @@
 {
-  "version": "v1.7.9",
+  "version": "v1.8.0",
   "date": "2026-12-25",
   "highlights": [
-    "Исправлена обрезка модального окна «Добавить соцсеть / сайт» (#add-social-modal вынесен из header с backdrop-filter в корень body)",
-    "Компактная адаптивная верхняя панель браузера (без наезда и обрезки кнопок Chrome / Gemini / соцсетей на узких окнах)"
+    "Встроенный настоящий Google Chrome прямо ВНУТРИ окна AILI Studio (CDP Page.startScreencast + мышь, колесо, кириллица и Cmd/Ctrl+V в правой панели студии)",
+    "На macOS добавлен --use-mock-keychain (Chrome студии запускается без запроса пароля связки ключей)"
   ],
-  "sha256": "14d856dd45a00a47d55f15cfaad8e81bbd71115c316daeff6cf2fee06a5c1c69",
+  "sha256": "17a208ebcf494c1d89c4d5dad59eb4037548f973987ac9d241965413a4ebd0d0",
   "zipSha256": "b8cd00250a0f1a1793892e0cf188a9dc212d8122a5f61abae11a162fc6b7801f",
-  "size": 7909162
+  "size": 7916352
 }
