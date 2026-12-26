@@ -5,7 +5,7 @@
 **Your personal Dark Spatial AI producer for Instagram, Threads, Telegram, Magazine Carousels (Дизайн), Motion & Reels Studio (Монтаж), HyperFrames, Openverse CC0 & Visual Brandbooks**
 
 [![Language](https://img.shields.io/badge/Language-EN%20%7C%20RU-7c5cff?style=for-the-badge)](README.ru.md)
-[![Release](https://img.shields.io/badge/Release-v1.8.5-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.8.6-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-111827?style=for-the-badge)](#quick-installation-1-click)
 [![Security](https://img.shields.io/badge/BlackBox-Ed25519%20%2B%20AES--256--GCM-10b981?style=for-the-badge)](SECURITY.md)
 
