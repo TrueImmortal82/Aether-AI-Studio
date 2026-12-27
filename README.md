@@ -5,7 +5,7 @@
 **Your personal Dark Spatial AI producer for Instagram, Threads, Telegram, Magazine Carousels (Дизайн), Motion & Reels Studio (Монтаж), HyperFrames, Openverse CC0 & Visual Brandbooks**
 
 [![Language](https://img.shields.io/badge/Language-EN%20%7C%20RU-7c5cff?style=for-the-badge)](README.ru.md)
-[![Release](https://img.shields.io/badge/Release-v1.8.6-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.8.7-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-111827?style=for-the-badge)](#quick-installation-1-click)
 [![Security](https://img.shields.io/badge/BlackBox-Ed25519%20%2B%20AES--256--GCM-10b981?style=for-the-badge)](SECURITY.md)
 
@@ -25,7 +25,7 @@
 
 **AILI Studio** (formerly *Aether AI Studio*) replaces 10 separate tools (Canva, video editors, motion renderers, stock audio sites, subtitle generators, notes, and manual posting) with a **single local-first Dark Spatial UI desktop studio** (`#050508` + Amethyst/Lavender `#4A25AA`/`#9B70E3`/`#DBCCFF` + 3D Prism Logo):
 
-- **Works Out of the Box (Vireonix AI, Zero API Key):** built-in free **Vireonix AI (`https://vireonix.ai/v1`)** with 1M context works immediately after launch without registration or keys, alongside **Groq, Google Gemini, OpenRouter, OpenCode Go/Console, NVIDIA NIM, Mistral, OpenAI, Claude, DeepSeek, Ollama & LM Studio**.
+- **Works Out of the Box (Vireonix AI, Zero API Key):** built-in free **Vireonix AI (`https://vireonix.ai/v1`)** with 1M context works immediately after launch without registration or keys *(note: Vireonix is a public free service, not private — for confidential data use your own API key or local Ollama/LM Studio)*, alongside **Groq, Google Gemini, OpenRouter, OpenCode Go/Console, NVIDIA NIM, Mistral, OpenAI, Claude, DeepSeek, Ollama & LM Studio**.
 - **1 Voice Note → 6 Platforms (`/pack`):** speak an idea into the mic or your personal **Telegram Bot from any phone** → get ready posts for **Instagram, Telegram, Threads, YouTube, VK, MAX & Dzen**, a **3:4 (`1080×1440`) Human Design magazine carousel**, and 9:16 Reels script in your exact voice.
 - **Zero-Decay Memory (Vector DB + Knowledge Graph):** 4-layer Brand Memory (`Voice`, `Strategy + 12 Archetypes`, `Brief/TZ`, `Status`) + local hybrid **Vector DB with 1-hop Knowledge Graph** (`Cosine + BM25`), chat links (`list_chats`/`read_chat`), read-only external folder access, automatic **HTTP 429 failover**, and 1-click import from **ChatGPT, Claude, Gemini & Notion**.
 - **Human Design & Local Production (`Дизайн`, `Монтаж` & `Планировщик дел`):** **22 magazine carousel themes** with multi-layout editorial engine + anti-slop typographer + tactile paper/film grain + **13 offline Cyrillic/Latin fonts**, **Reels Studio** with Scarlet punch-in zoom & music auto-ducking, **HyperFrames**, **Openverse CC0**, **Auto-SFX**, and **Planner v2** (tasks, calendar, finances in RUB/USD, clients, content plan).
