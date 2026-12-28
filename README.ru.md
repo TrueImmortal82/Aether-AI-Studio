@@ -5,7 +5,7 @@
 **Персональная ИИ-студия продюсера в стиле Dark Spatial UI: Instagram, Threads, Telegram, журнальные карусели («Дизайн»), Reels/HyperFrames («Монтаж»), Openverse CC0 и брендбуки**
 
 [![Язык](https://img.shields.io/badge/Язык-RU%20%7C%20EN-7c5cff?style=for-the-badge)](README.md)
-[![Релиз](https://img.shields.io/badge/Релиз-v1.8.10-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
+[![Релиз](https://img.shields.io/badge/Релиз-v1.8.11-3b82f6?style=for-the-badge)](https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest)
 [![Платформы](https://img.shields.io/badge/Платформы-macOS%20%7C%20Windows-111827?style=for-the-badge)](#быстрая-установка-в-1-клик)
 [![Защита](https://img.shields.io/badge/BlackBox-Ed25519%20%2B%20AES--256--GCM-10b981?style=for-the-badge)](SECURITY.md)
 
@@ -84,6 +84,15 @@ curl -fsSL https://github.com/TrueImmortal82/Aether-AI-Studio/releases/latest/do
 - **Защита проектов от порчи:** строгая песочница путей (`safeProjectPath`), удаление файлов только в системную **Корзину** (`shell.trashItem`), неразрушающий импорт папок и чатов, **40 автобэкапов** Дашборда.
 - **Приватность (Local-First):** проекты, векторная БД, чаты, куки Instagram и медиа хранятся **только локально** (`Документы/BlogStudioAI/projects`). Сервер лицензий проверяет только ключ доступа (до 2 устройств).
 
+---
+
+## 👤 О программе
+
+**AILI Studio** создана на стыке инженерии и продюсирования — как единая локальная студия для авторов, экспертов и креаторов:
+
+- **Владислав** — архитектор и разработчик AILI Studio (платформа, ИИ-движок, локальный видеомонтаж и безопасность BlackBox) · [GitHub](https://github.com/TrueImmortal82/Aether-AI-Studio)
+- **Карима** — соавтор концепции и продюсерской методологии AILI Studio (визуальная эстетика, голос бренда и контент-стратегии) · [skorodumova.ru](https://www.skorodumova.ru/)
+
 <div align="center">
-  <sub>Разработано <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Защищено BSBBX1 (Ed25519 + AES-256-GCM) · 35/35 E2E автотестов</sub>
+  <sub>Создано Владиславом и Каримой (<a href="https://www.skorodumova.ru/">skorodumova.ru</a>) · <a href="https://github.com/TrueImmortal82">TrueImmortal82</a> · Защищено BSBBX1 (Ed25519 + AES-256-GCM) · 49/49 E2E автотестов</sub>
 </div>
